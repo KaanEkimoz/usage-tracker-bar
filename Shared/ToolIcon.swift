@@ -1,56 +1,109 @@
 import SwiftUI
 
-/// Brand mark for a tool. Marks are template SVGs (from CodexBar's ProviderIcon set)
-/// tinted with the brand's color; black/white brands follow the system appearance.
+/// App-icon style tile for a tool: brand-colored rounded square with the brand mark,
+/// the way System Settings shows its panes. Recognizable even at small sizes.
+/// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png.
+struct ToolTile: View {
+    let tool: ToolID
+    var size: CGFloat = 24
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.235, style: .continuous)
+        ZStack {
+            shape.fill(tool.tileBackground)
+            if tool.hasBrandMark {
+                Image("ProviderIcon-\(tool.rawValue)")
+                    .renderingMode(.template)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundStyle(tool.glyphStyle)
+                    .padding(size * tool.glyphInset)
+            } else {
+                Image(systemName: tool.symbol)
+                    .font(.system(size: size * 0.5, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+        }
+        .frame(width: size, height: size)
+        // Hairline so black tiles hold their edge in dark mode and white tiles in light mode.
+        .overlay(shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Bare brand mark, for places where a tile would be too heavy.
 struct ToolIcon: View {
     let tool: ToolID
     var size: CGFloat = 16
 
     var body: some View {
-        if let name = tool.iconAssetName {
-            Image(name)
-                .renderingMode(.template)
-                .resizable()
-                .interpolation(.high)
-                .aspectRatio(contentMode: .fit)
-                .foregroundStyle(tool.brandStyle)
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
-        } else {
-            Image(systemName: tool.symbol)
-                .font(.system(size: size * 0.8, weight: .medium))
-                .foregroundStyle(.secondary)
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
-        }
+        Image("ProviderIcon-\(tool.rawValue)")
+            .renderingMode(.template)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: .fit)
+            .foregroundStyle(tool.markStyle)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 
 extension ToolID {
-    /// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png.
-    var iconAssetName: String? {
-        "ProviderIcon-\(rawValue)"
+    /// Whether a brand mark ships in Brand.xcassets for this tool.
+    var hasBrandMark: Bool { self != .meshy }
+
+    private static let claudeOrange = Color(red: 0.851, green: 0.467, blue: 0.341) // #D97757
+    private static let higgsLime = Color(red: 0.849, green: 0.980, blue: 0.103)
+    private static let geminiGradient = LinearGradient(
+        colors: [Color(red: 0.259, green: 0.522, blue: 0.957),   // #4285F4
+                 Color(red: 0.608, green: 0.447, blue: 0.796),   // #9B72CB
+                 Color(red: 0.851, green: 0.396, blue: 0.439)],  // #D96570
+        startPoint: .bottomLeading, endPoint: .topTrailing)
+    private static let antigravityGradient = LinearGradient(
+        colors: [Color(red: 0.259, green: 0.522, blue: 0.957),
+                 Color(red: 0.204, green: 0.659, blue: 0.325),
+                 Color(red: 0.984, green: 0.737, blue: 0.016),
+                 Color(red: 0.918, green: 0.263, blue: 0.208)],
+        startPoint: .leading, endPoint: .trailing)
+
+    var tileBackground: AnyShapeStyle {
+        switch self {
+        case .claude: AnyShapeStyle(Self.claudeOrange)
+        case .higgsfield: AnyShapeStyle(Self.higgsLime)
+        case .meshy: AnyShapeStyle(Color(white: 0.32))
+        case .gemini, .antigravity: AnyShapeStyle(Color.white)
+        case .codex, .grok, .elevenlabs: AnyShapeStyle(Color.black)
+        }
     }
 
-    var brandStyle: AnyShapeStyle {
+    var glyphStyle: AnyShapeStyle {
         switch self {
-        case .claude:
-            AnyShapeStyle(Color(red: 0.851, green: 0.467, blue: 0.341)) // #D97757
-        case .gemini:
-            AnyShapeStyle(LinearGradient(
-                colors: [Color(red: 0.259, green: 0.522, blue: 0.957),   // #4285F4
-                         Color(red: 0.608, green: 0.447, blue: 0.796),   // #9B72CB
-                         Color(red: 0.851, green: 0.396, blue: 0.439)],  // #D96570
-                startPoint: .bottomLeading, endPoint: .topTrailing))
-        case .antigravity:
-            AnyShapeStyle(LinearGradient(
-                colors: [Color(red: 0.259, green: 0.522, blue: 0.957),   // Google blue
-                         Color(red: 0.204, green: 0.659, blue: 0.325),   // green
-                         Color(red: 0.984, green: 0.737, blue: 0.016),   // yellow
-                         Color(red: 0.918, green: 0.263, blue: 0.208)],  // red
-                startPoint: .leading, endPoint: .trailing))
-        case .codex, .grok, .elevenlabs, .higgsfield:
-            AnyShapeStyle(.primary)
+        case .gemini: AnyShapeStyle(Self.geminiGradient)
+        case .antigravity: AnyShapeStyle(Self.antigravityGradient)
+        case .higgsfield: AnyShapeStyle(Color.black)
+        default: AnyShapeStyle(Color.white)
+        }
+    }
+
+    /// Optical sizing: each mark has different visual weight inside its box.
+    var glyphInset: CGFloat {
+        switch self {
+        case .elevenlabs: 0.24
+        case .gemini, .claude: 0.18
+        case .higgsfield: 0.16
+        case .meshy: 0.22
+        default: 0.2
+        }
+    }
+
+    /// Tint for the bare mark.
+    var markStyle: AnyShapeStyle {
+        switch self {
+        case .claude: AnyShapeStyle(Self.claudeOrange)
+        case .gemini: AnyShapeStyle(Self.geminiGradient)
+        case .antigravity: AnyShapeStyle(Self.antigravityGradient)
+        default: AnyShapeStyle(.primary)
         }
     }
 }

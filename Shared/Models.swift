@@ -2,7 +2,7 @@ import Foundation
 
 /// The AI tools this app tracks.
 enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
-    case claude, codex, gemini, antigravity, grok, elevenlabs, higgsfield
+    case claude, codex, gemini, antigravity, grok, elevenlabs, higgsfield, meshy
 
     var id: String { rawValue }
 
@@ -15,6 +15,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         case .grok: "Grok"
         case .elevenlabs: "ElevenLabs"
         case .higgsfield: "Higgsfield"
+        case .meshy: "Meshy"
         }
     }
 
@@ -35,6 +36,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         case .grok: "bolt"
         case .elevenlabs: "waveform"
         case .higgsfield: "film"
+        case .meshy: "cube.fill"
         }
     }
 
@@ -50,6 +52,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         case .grok: URL(string: "https://grok.com")
         case .elevenlabs: URL(string: "https://elevenlabs.io/app/subscription")
         case .higgsfield: URL(string: "https://higgsfield.ai")
+        case .meshy: URL(string: "https://www.meshy.ai/settings/subscription")
         }
     }
 }

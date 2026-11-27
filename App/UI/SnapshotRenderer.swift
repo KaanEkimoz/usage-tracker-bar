@@ -1,6 +1,7 @@
 #if DEBUG
 import AppKit
 import SwiftUI
+import WidgetKit
 
 /// Debug-only: `UsageTracker --render-snapshots <dir>` renders the panel and settings
 /// in light and dark mode to PNGs, then exits. Used to check the UI without clicking.
@@ -16,10 +17,20 @@ enum SnapshotRenderer {
 
         for scheme in [ColorScheme.light, .dark] {
             let name = scheme == .light ? "light" : "dark"
-            render(MenuPanel().environment(state).frame(height: 760), scheme: scheme, to: dir.appendingPathComponent("panel-\(name).png"))
-            render(VStack(spacing: 8) { ForEach([ToolID.grok, .elevenlabs, .higgsfield]) { ToolCard(tool: $0) } }
-                    .padding(10).frame(width: 360).environment(state),
-                   scheme: scheme, to: dir.appendingPathComponent("cards-\(name).png"))
+            render(MenuPanel().environment(state), scheme: scheme, to: dir.appendingPathComponent("panel-\(name).png"))
+            // macOS widget sizes (points): live data and the full design preview.
+            for (snap, tag) in [(SharedStore.read() ?? .preview, "live"), (DashboardSnapshot.preview, "demo")] {
+                for (fam, size, label) in [(WidgetFamily.systemSmall, CGSize(width: 170, height: 170), "small"),
+                                           (.systemMedium, CGSize(width: 364, height: 170), "medium"),
+                                           (.systemLarge, CGSize(width: 364, height: 382), "large")] {
+                    render(DashboardWidgetView(snap: snap, family: fam)
+                            .padding(16)
+                            .frame(width: size.width, height: size.height, alignment: .topLeading)
+                            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .padding(20),
+                           scheme: scheme, to: dir.appendingPathComponent("widget-\(tag)-\(label)-\(name).png"))
+                }
+            }
             render(ToolSettings(tool: .claude).environment(state).frame(width: 520, height: 640),
                    scheme: scheme, to: dir.appendingPathComponent("settings-\(name).png"))
         }

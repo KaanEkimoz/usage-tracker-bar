@@ -153,6 +153,7 @@ enum SecretStore {
 
     static let elevenLabsKey = "elevenlabs.apiKey"
     static let grokToken = "grok.token"
+    static let meshyKey = "meshy.apiKey"
 }
 
 enum Home {

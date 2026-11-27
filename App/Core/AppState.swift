@@ -16,6 +16,8 @@ final class AppState {
     var manualUsdTry: Double? { didSet { defaults.set(manualUsdTry, forKey: Keys.manualUsdTry) } }
     var reminderDays: Int { didSet { defaults.set(reminderDays, forKey: Keys.reminderDays); scheduleReminders() } }
     var lastRefresh: Date?
+    /// Tool the Settings window should open to (set by the panel).
+    var settingsFocus: ToolID?
 
     private let defaults = UserDefaults.standard
     private var timer: Timer?
@@ -30,6 +32,7 @@ final class AppState {
     static let providers: [ToolID: any UsageProvider] = [
         .claude: ClaudeProvider(), .codex: CodexProvider(), .gemini: GeminiProvider(),
         .antigravity: AntigravityProvider(), .grok: GrokProvider(), .elevenlabs: ElevenLabsProvider(),
+        .meshy: MeshyProvider(),
     ]
 
     private init() {
@@ -86,7 +89,12 @@ final class AppState {
             }
             return u
         }
-        return usage[tool]
+        // APIs that only report a balance (Meshy) get their total from the user's plan setting.
+        var u = usage[tool]
+        if u?.credits != nil, u?.credits?.total == nil, let total = sub.manualCreditsTotal, total > 0 {
+            u?.credits?.total = total
+        }
+        return u
     }
 
     // MARK: Lifecycle

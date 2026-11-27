@@ -1,0 +1,229 @@
+import SwiftUI
+import WidgetKit
+
+/// Widget layouts. Lives in Shared so the app can render it for previews/snapshots.
+/// Visual language follows the macOS Batteries widget: rings with the item's icon inside.
+struct DashboardWidgetView: View {
+    let snap: DashboardSnapshot
+    let family: WidgetFamily
+
+    var body: some View {
+        if snap.rows.isEmpty {
+            VStack(spacing: 6) {
+                Image(systemName: "gauge.with.dots.needle.50percent")
+                    .font(.system(size: 22))
+                    .foregroundStyle(.secondary)
+                Text("Usage Tracker'ı açın")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            switch family {
+            case .systemSmall: SmallLayout(snap: snap)
+            case .systemLarge: LargeLayout(snap: snap)
+            default: MediumLayout(snap: snap)
+            }
+        }
+    }
+}
+
+// MARK: Pieces
+
+private struct TotalBlock: View {
+    let snap: DashboardSnapshot
+    var size: CGFloat = 22
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Aylık toplam")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+            Text(Fmt.tryAmount(snap.totalMonthlyTRY))
+                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .tracking(size > 20 ? -0.5 : -0.2)
+                .monospacedDigit()
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+        }
+    }
+}
+
+private struct NextRenewalLine: View {
+    let snap: DashboardSnapshot
+    var compact = false
+
+    var body: some View {
+        if let next = snap.nextRenewal, let date = next.renewal {
+            HStack(spacing: 4) {
+                ToolTile(tool: next.tool, size: 12)
+                Text(compact ? "\(next.tool.shortName) · \(Fmt.renewalShort(date))"
+                             : "\(next.tool.shortName) \(Fmt.renewalPhrase(date))")
+                    .lineLimit(1)
+            }
+            .font(.system(size: 10.5, weight: .medium))
+            .foregroundStyle(Fmt.daysUntil(date) <= 3 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+        }
+    }
+}
+
+/// Ring + tile + remaining percent, Batteries-widget style.
+private struct ToolRing: View {
+    let row: DashboardSnapshot.Row
+    var diameter: CGFloat = 40
+
+    var remaining: Double? { row.usage?.primaryUsedPercent.map { 100 - $0 } }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            CapacityRing(remaining: remaining, lineWidth: max(3, diameter * 0.09)) {
+                ToolTile(tool: row.tool, size: diameter * 0.5)
+            }
+            .frame(width: diameter, height: diameter)
+            Text(remaining.map(Fmt.percent) ?? "—")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(remaining.map { UsageLevel(remaining: $0).textColor } ?? .secondary)
+        }
+    }
+}
+
+/// Tools that actually report usage come first, tightest first.
+private func ringRows(_ snap: DashboardSnapshot) -> [DashboardSnapshot.Row] {
+    let withUsage = snap.rows.filter { $0.usage?.primaryUsedPercent != nil }
+        .sorted { ($0.usage?.primaryUsedPercent ?? 0) > ($1.usage?.primaryUsedPercent ?? 0) }
+    return withUsage + snap.rows.filter { $0.usage?.primaryUsedPercent == nil }
+}
+
+// MARK: Layouts
+
+private struct SmallLayout: View {
+    let snap: DashboardSnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TotalBlock(snap: snap, size: 22)
+            Spacer(minLength: 6)
+            HStack(spacing: 0) {
+                ForEach(ringRows(snap).prefix(3)) { row in
+                    ToolRing(row: row, diameter: 38)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            Spacer(minLength: 6)
+            NextRenewalLine(snap: snap)
+        }
+    }
+}
+
+private struct MediumLayout: View {
+    let snap: DashboardSnapshot
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                TotalBlock(snap: snap, size: 22)
+                Text("\(snap.rows.filter { $0.price > 0 }.count) abonelik")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                Text("Sıradaki yenileme")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.tertiary)
+                NextRenewalLine(snap: snap, compact: true)
+            }
+            .frame(width: 108, alignment: .leading)
+
+            let rows = Array(ringRows(snap).prefix(8))
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 4)
+            LazyVGrid(columns: columns, spacing: 8) {
+                ForEach(rows) { ToolRing(row: $0, diameter: 36) }
+            }
+            .frame(maxHeight: .infinity, alignment: rows.count > 4 ? .top : .center)
+        }
+    }
+}
+
+private struct LargeLayout: View {
+    let snap: DashboardSnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .lastTextBaseline) {
+                TotalBlock(snap: snap, size: 26)
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Sıradaki yenileme")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.tertiary)
+                    NextRenewalLine(snap: snap)
+                }
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(snap.rows.prefix(7).enumerated()), id: \.element.id) { index, row in
+                    LargeRow(row: row)
+                    if index < min(snap.rows.count, 7) - 1 {
+                        Divider().padding(.leading, 34).opacity(0.6)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+private struct LargeRow: View {
+    let row: DashboardSnapshot.Row
+
+    var body: some View {
+        let remaining = row.usage?.primaryUsedPercent.map { 100 - $0 }
+        HStack(spacing: 10) {
+            ToolTile(tool: row.tool, size: 24)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(row.tool.shortName)
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(detail)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(remaining.map(Fmt.percent) ?? "—")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(remaining.map { UsageLevel(remaining: $0).textColor } ?? .secondary)
+                }
+                CapacityBar(remaining: remaining ?? 0, height: 3)
+                    .opacity(remaining == nil ? 0.35 : 1)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var detail: String {
+        var parts: [String] = []
+        if !row.plan.isEmpty { parts.append(row.plan) }
+        if let reset = row.usage?.primaryReset, reset > .now { parts.append("↻ \(Fmt.countdown(to: reset))") }
+        if let renewal = row.renewal { parts.append(Fmt.shortDate(renewal)) }
+        return parts.joined(separator: " · ")
+    }
+}
+
+extension DashboardSnapshot {
+    /// Gallery / design preview data.
+    static var preview: DashboardSnapshot {
+        let now = Date.now
+        func row(_ t: ToolID, _ plan: String, _ tl: Double, _ used: Double?, days: Int) -> Row {
+            Row(tool: t, plan: plan, monthlyCostTRY: tl, price: tl, currency: .TRY, period: .monthly,
+                renewal: now.addingTimeInterval(Double(days) * 86400),
+                usage: used.map { ToolUsage(windows: [UsageWindow(label: "5 saat", usedPercent: $0,
+                                                                   resetsAt: now.addingTimeInterval(5400))]) })
+        }
+        return DashboardSnapshot(rows: [
+            row(.claude, "Max", 5070, 77, days: 6), row(.codex, "Plus", 1014, 12, days: 12),
+            row(.gemini, "AI Pro", 720, nil, days: 20), row(.antigravity, "Google AI Pro", 0, 0, days: 20),
+            row(.grok, "SuperGrok", 1520, 93, days: 2), row(.elevenlabs, "Creator", 1115, 41, days: 15),
+            row(.higgsfield, "Pro", 1470, 55, days: 25),
+        ], totalMonthlyTRY: 10909, usdTry: 50.7, generatedAt: now)
+    }
+}

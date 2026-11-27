@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 
+/// Menu bar panel. Answers two questions at a glance:
+/// how much is left in each tool, and what all of it costs per month.
 struct MenuPanel: View {
     @Environment(AppState.self) private var state
     @Environment(\.openWindow) private var openWindow
@@ -8,55 +10,72 @@ struct MenuPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 12)
+
             ScrollView {
-                VStack(spacing: 8) {
-                    if state.enabledTools.isEmpty {
-                        Text("Ayarlar'dan takip edilecek araçları seçin.")
-                            .foregroundStyle(.secondary)
-                            .padding(.vertical, 24)
-                    }
-                    ForEach(state.enabledTools) { tool in
-                        ToolCard(tool: tool)
-                    }
+                if state.enabledTools.isEmpty {
+                    emptyState
+                } else {
+                    ToolGroup(tools: state.enabledTools, openSettings: openSettings)
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 10)
                 }
-                .padding(10)
             }
-            .frame(maxHeight: 520)
+            .frame(maxHeight: 560)
+            .fixedSize(horizontal: false, vertical: true)
+
             Divider()
             footer
         }
-        .frame(width: 360)
+        .frame(width: 380)
     }
 
+    // MARK: Header
+
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .lastTextBaseline) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Aylık toplam")
-                    .font(.caption)
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                 Text(Fmt.tryAmount(state.totalMonthlyTRY))
-                    .font(.system(size: 26, weight: .semibold, design: .rounded))
+                    .font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .tracking(-0.6)
                     .monospacedDigit()
-                    .contentTransition(.numericText())
+                    .contentTransition(.numericText(value: state.totalMonthlyTRY))
+                    .animation(.smooth(duration: 0.35), value: state.totalMonthlyTRY)
+                Text(subtitle)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                if state.effectiveUsdTry > 0 {
-                    Text("1 $ = \(state.effectiveUsdTry.formatted(.number.precision(.fractionLength(2)).locale(Fmt.tr))) ₺")
-                        .font(.caption)
+            Spacer(minLength: 12)
+            if let next = nextRenewal {
+                let soon = Fmt.daysUntil(next.1) <= state.reminderDays
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text("Sıradaki yenileme")
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-                if let next = nextRenewal {
-                    Text("Sıradaki: \(next.0.shortName), \(Fmt.renewalPhrase(next.1))")
-                        .font(.caption)
-                        .foregroundStyle(Fmt.daysUntil(next.1) <= state.reminderDays ? .orange : .secondary)
+                    HStack(spacing: 5) {
+                        ToolTile(tool: next.0, size: 14)
+                        Text("\(next.0.shortName) · \(Fmt.renewalPhrase(next.1))")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(soon ? .orange : .primary)
+                    }
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+    }
+
+    private var subtitle: String {
+        let paid = state.enabledTools.filter { state.binding($0).price > 0 }.count
+        var parts = ["\(paid) ücretli abonelik"]
+        if state.effectiveUsdTry > 0 {
+            parts.append("1 $ = \(state.effectiveUsdTry.formatted(.number.precision(.fractionLength(2)).locale(Fmt.tr))) ₺")
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var nextRenewal: (ToolID, Date)? {
@@ -65,167 +84,238 @@ struct MenuPanel: View {
             .min { $0.1 < $1.1 }
     }
 
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "square.stack.3d.up.slash")
+                .font(.system(size: 24))
+                .foregroundStyle(.tertiary)
+            Text("Takip edilen araç yok")
+                .font(.system(size: 13, weight: .semibold))
+            Button("Araç Seç…") { openSettings(nil) }
+                .controlSize(.small)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+    }
+
+    // MARK: Footer
+
     private var footer: some View {
-        HStack(spacing: 12) {
-            Button {
-                Task { await state.refreshAll() }
-            } label: {
-                Label("Yenile", systemImage: "arrow.clockwise")
-            }
-            .disabled(!state.refreshing.isEmpty)
-            if let last = state.lastRefresh {
-                Text(last.formatted(.relative(presentation: .named).locale(Fmt.tr)))
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
+        HStack(spacing: 10) {
+            RefreshButton()
             Spacer()
-            Button {
-                openWindow(id: "settings")
-                NSApp.activate(ignoringOtherApps: true)
-            } label: {
-                Image(systemName: "gearshape")
-            }
-            .help("Ayarlar")
+            Button("Ayarlar…") { openSettings(nil) }
+                .keyboardShortcut(",", modifiers: .command)
             Button {
                 NSApp.terminate(nil)
             } label: {
                 Image(systemName: "power")
             }
-            .help("Çıkış")
+            .help("Usage Tracker'dan çık")
+            .keyboardShortcut("q", modifiers: .command)
         }
         .buttonStyle(.borderless)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
+        .font(.system(size: 12))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
+    }
+
+    private func openSettings(_ tool: ToolID?) {
+        state.settingsFocus = tool
+        openWindow(id: "settings")
+        NSApp.activate(ignoringOtherApps: true)
     }
 }
 
-struct ToolCard: View {
+private struct RefreshButton: View {
     @Environment(AppState.self) private var state
-    @Environment(\.openWindow) private var openWindow
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let busy = !state.refreshing.isEmpty
+        Button {
+            Task { await state.refreshAll() }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.clockwise")
+                    .rotationEffect(.degrees(busy && !reduceMotion ? 360 : 0))
+                    .animation(busy && !reduceMotion ? .linear(duration: 0.9).repeatForever(autoreverses: false) : .default,
+                               value: busy)
+                Group {
+                    if busy {
+                        Text("Yenileniyor…")
+                    } else if let last = state.lastRefresh {
+                        Text("Güncellendi \(last.formatted(.relative(presentation: .named).locale(Fmt.tr)))")
+                    } else {
+                        Text("Yenile")
+                    }
+                }
+                .foregroundStyle(.secondary)
+            }
+        }
+        .disabled(busy)
+        .help("Tümünü yenile (⌘R)")
+        .keyboardShortcut("r", modifiers: .command)
+    }
+}
+
+// MARK: Grouped list
+
+/// One inset-grouped container, like a System Settings section.
+private struct ToolGroup: View {
+    let tools: [ToolID]
+    let openSettings: (ToolID?) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(tools.enumerated()), id: \.element) { index, tool in
+                ToolRow(tool: tool, openSettings: openSettings)
+                if index < tools.count - 1 {
+                    Divider().padding(.leading, 52)
+                }
+            }
+        }
+        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+struct ToolRow: View {
+    @Environment(AppState.self) private var state
     let tool: ToolID
+    let openSettings: (ToolID?) -> Void
 
     var body: some View {
         let sub = state.binding(tool)
         let usage = state.displayUsage(tool)
+        let windows = Array(usage?.windows.prefix(3) ?? [])
+        let headline = headlineRemaining(usage)
 
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 8) {
-                ToolIcon(tool: tool, size: 16)
-                Text(tool.displayName)
-                    .font(.system(size: 13, weight: .semibold))
-                if !sub.plan.isEmpty {
-                    Text(sub.plan)
-                        .font(.caption)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(.quaternary, in: Capsule())
-                }
-                Spacer()
-                if state.refreshing.contains(tool) {
-                    ProgressView().controlSize(.mini)
-                }
-                if sub.price > 0 {
-                    Text(Fmt.price(sub.price, sub.currency) + (sub.period == .yearly ? "/yıl" : "/ay"))
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-            }
+        HStack(alignment: .top, spacing: 12) {
+            ToolTile(tool: tool, size: 28)
 
-            if let usage {
-                ForEach(usage.windows.prefix(3)) { window in
-                    UsageBar(window: window)
+            VStack(alignment: .leading, spacing: 7) {
+                // Title line: name + plan, headline remaining on the right.
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(tool.displayName)
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(planLine(sub))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    if let headline {
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text(Fmt.percent(headline))
+                                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(UsageLevel(remaining: headline).textColor)
+                                .contentTransition(.numericText(value: headline))
+                                .animation(.smooth(duration: 0.35), value: headline)
+                            Text("kaldı")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.secondary)
+                        }
+                    } else if state.refreshing.contains(tool) {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        statusAction(usage)
+                    }
                 }
-                if let credits = usage.credits, usage.windows.isEmpty || tool == .codex {
+
+                if windows.count > 0 {
+                    VStack(spacing: 5) {
+                        ForEach(windows) { WindowLine(window: $0, showPercent: windows.count > 1) }
+                    }
+                } else if let credits = usage?.credits {
                     CreditsLine(credits: credits)
                 }
-                // A failed refresh keeps the last good numbers; only flag it when nothing usable is shown.
-                if let error = usage.error,
-                   usage.windows.isEmpty && usage.credits == nil || usage.fetchedAt < .now.addingTimeInterval(-30 * 60) {
-                    Text(error)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                }
-            } else {
-                Button(tool.supportsAutoFetch ? "Veri bekleniyor…" : "Kullanımı elle girin") {
-                    openWindow(id: "settings")
-                    NSApp.activate(ignoringOtherApps: true)
-                }
-                .buttonStyle(.link)
-                .font(.caption)
-            }
 
-            HStack {
                 if let renewal = sub.upcomingRenewal() {
-                    let days = Fmt.daysUntil(renewal)
-                    Label("Yenileme \(Fmt.shortDate(renewal)) · \(Fmt.renewalPhrase(renewal))", systemImage: "calendar")
-                        .foregroundStyle(days <= state.reminderDays ? .orange : .secondary)
-                }
-                Spacer()
-                if sub.price > 0, sub.currency == .USD || sub.period == .yearly {
-                    Text("≈ \(Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry)))/ay")
-                        .foregroundStyle(.tertiary)
-                        .monospacedDigit()
+                    let soon = Fmt.daysUntil(renewal) <= state.reminderDays
+                    HStack(spacing: 4) {
+                        Image(systemName: "calendar")
+                        Text("\(Fmt.shortDate(renewal)) tarihinde yenilenir · \(Fmt.renewalPhrase(renewal))")
+                    }
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(soon ? AnyShapeStyle(.orange) : AnyShapeStyle(.tertiary))
                 }
             }
-            .font(.caption2)
-            .labelStyle(.titleAndIcon)
         }
-        .padding(10)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.separator.opacity(0.5)))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .contentShape(Rectangle())
         .contextMenu {
             if let url = tool.subscriptionURL {
-                Button("Hesap sayfasını aç") { NSWorkspace.shared.open(url) }
+                Button("Hesap Sayfasını Aç") { NSWorkspace.shared.open(url) }
             }
-            if tool.supportsAutoFetch {
-                Button("Bu aracı yenile") { Task { await state.refresh(tool); state.publish() } }
+            if tool.supportsAutoFetch, sub.usageMode == .automatic {
+                Button("Yenile") { Task { await state.refresh(tool); state.publish() } }
+            }
+            Button("\(tool.displayName) Ayarları…") { openSettings(tool) }
+        }
+    }
+
+    private func headlineRemaining(_ usage: ToolUsage?) -> Double? {
+        guard let usage else { return nil }
+        if let used = usage.primaryUsedPercent { return 100 - used }
+        return nil
+    }
+
+    private func planLine(_ sub: Subscription) -> String {
+        var parts: [String] = []
+        parts.append(sub.plan.isEmpty ? "Plan girilmedi" : sub.plan)
+        if sub.price > 0 {
+            parts.append(Fmt.price(sub.price, sub.currency) + (sub.period == .yearly ? "/yıl" : "/ay"))
+            if sub.currency == .USD || sub.period == .yearly {
+                parts.append("≈ \(Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry)))/ay")
             }
         }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Short status + one clear action instead of a paragraph of error text.
+    @ViewBuilder private func statusAction(_ usage: ToolUsage?) -> some View {
+        let manual = state.binding(tool).usageMode == .manual || !tool.supportsAutoFetch
+        HStack(spacing: 6) {
+            Text(manual ? "Değer yok" : "Bağlı değil")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            Button(manual ? "Gir" : "Bağlan") { openSettings(tool) }
+                .controlSize(.small)
+        }
+        .help(usage?.error ?? "")
     }
 }
 
-struct UsageBar: View {
+private struct WindowLine: View {
     let window: UsageWindow
+    let showPercent: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(window.label)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text("\(Fmt.percent(window.remainingPercent)) kaldı")
-                    .font(.caption.weight(.medium))
-                    .monospacedDigit()
+        HStack(spacing: 8) {
+            Text(window.label)
+                .font(.system(size: 10.5))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .frame(width: 92, alignment: .leading)
+            CapacityBar(remaining: window.remainingPercent)
+            Group {
                 if let reset = window.resetsAt, reset > .now {
-                    Text("· \(Fmt.countdown(to: reset))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
+                    Text(Fmt.countdown(to: reset))
+                } else if showPercent {
+                    Text(Fmt.percent(window.remainingPercent))
+                } else {
+                    Text("")
                 }
             }
-            ProgressBar(used: window.usedPercent)
+            .font(.system(size: 10.5))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .frame(width: 62, alignment: .trailing)
+            .help(window.resetsAt.map { "Sıfırlanma: \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "")
         }
-    }
-}
-
-struct ProgressBar: View {
-    let used: Double
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(.quaternary)
-                // Fill shows what is LEFT, colored by how much is used.
-                Capsule()
-                    .fill(UsageColor.forUsed(used))
-                    .frame(width: geo.size.width * min(1, max(0, (100 - used) / 100)))
-            }
-        }
-        .frame(height: 5)
-        .animation(.easeOut(duration: 0.25), value: used)
     }
 }
 
@@ -233,17 +323,21 @@ struct CreditsLine: View {
     let credits: Credits
 
     var body: some View {
-        HStack {
+        HStack(spacing: 8) {
             Text("Kalan \(credits.unit)")
-                .font(.caption)
+                .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
-            Spacer()
+                .frame(width: 92, alignment: .leading)
+            if let used = credits.usedPercent {
+                CapacityBar(remaining: 100 - used)
+            } else {
+                Spacer()
+            }
             Text(amount)
-                .font(.caption.weight(.medium))
+                .font(.system(size: 10.5))
                 .monospacedDigit()
-        }
-        if let used = credits.usedPercent {
-            ProgressBar(used: used)
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 62, alignment: .trailing)
         }
     }
 

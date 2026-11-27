@@ -20,6 +20,7 @@ AI aboneliklerinizi tek yerden izleyen sade bir macOS menü çubuğu uygulaması
 | Grok | `cli-chat-proxy.grok.com/v1/billing` | `grok login` ya da Ayarlar'a yapıştırılan token |
 | ElevenLabs | `api.elevenlabs.io/v1/user/subscription` | `user_read` izinli API anahtarı (Keychain'de saklanır) |
 | Higgsfield | Elle giriş | Kalan kredi ve toplam kredi |
+| Meshy | `api.meshy.ai/openapi/v1/balance` | API anahtarı (Keychain'de saklanır); aylık kredi girilirse yüzde de gösterilir |
 
 Otomatik çekilebilen her araç Ayarlar'dan **Elle** moduna da alınabilir.
 

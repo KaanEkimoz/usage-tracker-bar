@@ -13,7 +13,7 @@ struct SettingsView: View {
                 Section("Araçlar") {
                     ForEach(ToolID.allCases) { tool in
                         HStack {
-                            Label { Text(tool.displayName) } icon: { ToolIcon(tool: tool, size: 15) }
+                            Label { Text(tool.displayName) } icon: { ToolTile(tool: tool, size: 20) }
                             Spacer()
                             if state.binding(tool).enabled, state.binding(tool).price > 0 {
                                 Text(Fmt.price(state.binding(tool).price, state.binding(tool).currency))
@@ -27,7 +27,16 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    Label("Genel", systemImage: "gearshape").tag(Selection.general)
+                    Label {
+                        Text("Genel")
+                    } icon: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 20, height: 20)
+                            .background(Color.gray, in: RoundedRectangle(cornerRadius: 4.7, style: .continuous))
+                    }
+                    .tag(Selection.general)
                 }
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
@@ -37,6 +46,15 @@ struct SettingsView: View {
             case .general, nil: GeneralSettings()
             }
         }
+        .onAppear(perform: applyFocus)
+        .onChange(of: state.settingsFocus) { _, _ in applyFocus() }
+    }
+
+    /// The panel's "Bağlan / Gir / Ayarlar…" buttons land on the right page.
+    private func applyFocus() {
+        guard let tool = state.settingsFocus else { return }
+        selection = .tool(tool)
+        state.settingsFocus = nil
     }
 }
 
@@ -54,7 +72,22 @@ struct ToolSettings: View {
         let sub = state.binding(tool)
         Form {
             Section {
-                Toggle("\(tool.displayName) takip edilsin", isOn: bind(\.enabled))
+                HStack(spacing: 14) {
+                    ToolTile(tool: tool, size: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tool.displayName)
+                            .font(.system(size: 17, weight: .semibold))
+                        Text(headerStatus)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Toggle("Takip et", isOn: bind(\.enabled))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .help("\(tool.displayName) panelde ve widget'ta gösterilsin")
+                }
+                .padding(.vertical, 4)
             }
 
             Section("Abonelik") {
@@ -133,6 +166,12 @@ struct ToolSettings: View {
         switch tool {
         case .elevenlabs:
             secretField(account: SecretStore.elevenLabsKey, title: "API anahtarı", prompt: "sk_…")
+        case .meshy:
+            secretField(account: SecretStore.meshyKey, title: "API anahtarı", prompt: "msy_…")
+            TextField("Aylık kredi (isteğe bağlı)", value: Binding(
+                get: { state.binding(tool).manualCreditsTotal },
+                set: { v in state.update(tool) { $0.manualCreditsTotal = v } }),
+                format: .number.locale(Fmt.tr), prompt: Text("örn. 1000"))
         case .grok:
             secretField(account: SecretStore.grokToken, title: "Token (isteğe bağlı)", prompt: "~/.grok/auth.json yoksa Bearer token")
         default:
@@ -174,6 +213,15 @@ struct ToolSettings: View {
         .font(.caption)
     }
 
+    private var headerStatus: String {
+        let sub = state.binding(tool)
+        if !sub.enabled { return "Takip edilmiyor" }
+        if sub.usageMode == .manual || !tool.supportsAutoFetch { return "Kullanım elle giriliyor" }
+        guard let u = state.usage[tool] else { return "Henüz veri yok" }
+        if u.error != nil && u.windows.isEmpty { return "Bağlı değil" }
+        return "Bağlı · \(u.fetchedAt.formatted(.relative(presentation: .named).locale(Fmt.tr))) güncellendi"
+    }
+
     private var sourceDescription: String {
         switch tool {
         case .claude: "Claude Code'un Keychain'deki oturumu okunur (5 saatlik ve haftalık limit)."
@@ -183,6 +231,7 @@ struct ToolSettings: View {
         case .grok: "`grok login` ile oluşan ~/.grok/auth.json ya da buraya yapıştırılan token kullanılır."
         case .elevenlabs: "ElevenLabs API anahtarıyla karakter kredisi okunur. Anahtar Keychain'de saklanır."
         case .higgsfield: ""
+        case .meshy: "Meshy API anahtarıyla kalan kredi okunur. Anahtar Keychain'de saklanır. Aylık kredi miktarını girerseniz yüzde de gösterilir."
         }
     }
 }
