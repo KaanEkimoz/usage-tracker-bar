@@ -531,6 +531,16 @@
         }
       }
     },
+    "Fill in a plan's name and price": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planın adını ve ücretini doldurur"
+          }
+        }
+      }
+    },
     "Gemini returned no quota data": {
       "localizations": {
         "tr": {
@@ -637,6 +647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Son güncelleme"
+          }
+        }
+      }
+    },
+    "List prices as of %@. You can edit them.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ itibarıyla liste fiyatları. Değiştirebilirsiniz."
           }
         }
       }
@@ -917,6 +937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan"
+          }
+        }
+      }
+    },
+    "Plans": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planlar"
           }
         }
       }
@@ -1389,6 +1419,16 @@
         }
       }
     },
+    "included with your Google AI plan": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google AI planınıza dahil"
+          }
+        }
+      }
+    },
     "now": {
       "localizations": {
         "tr": {
@@ -1415,6 +1455,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "geçti"
+          }
+        }
+      }
+    },
+    "unverified": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doğrulanmadı"
           }
         }
       }

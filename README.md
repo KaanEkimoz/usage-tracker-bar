@@ -26,6 +26,8 @@ AI aboneliklerinizi tek yerden izleyen sade bir macOS menü çubuğu uygulaması
 
 Otomatik çekilebilen her araç Ayarlar'dan **Elle** moduna da alınabilir.
 
+Ayarlar'daki **Planlar** menüsü, her araç için güncel liste fiyatlarını (Kasım 2026) tek tıkla doldurur; kredili araçlarda aylık kredi de dolar. Fiyatlar ve kaynakları `Shared/PlanPresets.swift` içinde. Türkiye TL fiyatları App Store / Google Play fiyatlarıdır (Meshy hariç, o resmi TL fiyatıdır); Grok fiyatları resmi sayfadan doğrulanamadı.
+
 ## Derleme
 
 Gerekenler: Xcode 26+ ve [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).

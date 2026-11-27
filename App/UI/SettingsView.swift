@@ -83,6 +83,16 @@ struct ToolSettings: View {
 
     private var numberFormat: FloatingPointFormatStyle<Double> { .number.locale(Fmt.locale) }
 
+    private func apply(_ preset: PlanPreset) {
+        state.update(tool) {
+            $0.plan = preset.name
+            $0.price = preset.price
+            $0.currency = preset.currency
+            $0.period = preset.period
+            if let credits = preset.monthlyCredits { $0.manualCreditsTotal = credits }
+        }
+    }
+
     var body: some View {
         let sub = state.binding(tool)
         Form {
@@ -106,8 +116,31 @@ struct ToolSettings: View {
             }
 
             Section("Subscription") {
-                TextField("Plan", text: bind(\.plan),
-                          prompt: state.usage[tool]?.detectedPlan.map { Text(verbatim: $0) } ?? Text("e.g. Pro"))
+                HStack {
+                    TextField("Plan", text: bind(\.plan),
+                              prompt: state.usage[tool]?.detectedPlan.map { Text(verbatim: $0) } ?? Text("e.g. Pro"))
+                    let presets = PlanPresets.presets(for: tool)
+                    if !presets.isEmpty {
+                        Menu {
+                            ForEach(presets) { preset in
+                                Button {
+                                    apply(preset)
+                                } label: {
+                                    Text(verbatim: "\(preset.name) — \(Fmt.price(preset.price, preset.currency))"
+                                         + (preset.period == .yearly ? String(localized: "/yr") : String(localized: "/mo"))
+                                         + (preset.note.map { " (\($0))" } ?? ""))
+                                }
+                            }
+                            Divider()
+                            Text("List prices as of \(PlanPresets.asOf). You can edit them.")
+                        } label: {
+                            Text("Plans")
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
+                        .help(Text("Fill in a plan's name and price"))
+                    }
+                }
                 HStack {
                     TextField("Price", value: bind(\.price),
                               format: .number.precision(.fractionLength(0...2)).locale(Fmt.locale))
