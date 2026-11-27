@@ -17,6 +17,9 @@ enum SnapshotRenderer {
         for scheme in [ColorScheme.light, .dark] {
             let name = scheme == .light ? "light" : "dark"
             render(MenuPanel().environment(state).frame(height: 760), scheme: scheme, to: dir.appendingPathComponent("panel-\(name).png"))
+            render(VStack(spacing: 8) { ForEach([ToolID.grok, .elevenlabs, .higgsfield]) { ToolCard(tool: $0) } }
+                    .padding(10).frame(width: 360).environment(state),
+                   scheme: scheme, to: dir.appendingPathComponent("cards-\(name).png"))
             render(ToolSettings(tool: .claude).environment(state).frame(width: 520, height: 640),
                    scheme: scheme, to: dir.appendingPathComponent("settings-\(name).png"))
         }

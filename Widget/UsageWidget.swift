@@ -118,7 +118,8 @@ struct MiniRow: View {
     var body: some View {
         let used = row.usage?.primaryUsedPercent ?? 0
         VStack(alignment: .leading, spacing: 2) {
-            HStack {
+            HStack(spacing: 4) {
+                ToolIcon(tool: row.tool, size: 10)
                 Text(row.tool.shortName).font(.system(size: 10, weight: .medium)).lineLimit(1)
                 Spacer()
                 Text(Fmt.percent(100 - used)).font(.system(size: 10)).monospacedDigit().foregroundStyle(.secondary)
@@ -134,10 +135,7 @@ struct WideRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: row.tool.symbol)
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .frame(width: 14)
+            ToolIcon(tool: row.tool, size: 14)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(row.tool.shortName).font(.caption.weight(.semibold)).lineLimit(1)

@@ -109,11 +109,8 @@ struct ToolCard: View {
         let usage = state.displayUsage(tool)
 
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: tool.symbol)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 16)
+            HStack(alignment: .center, spacing: 8) {
+                ToolIcon(tool: tool, size: 16)
                 Text(tool.displayName)
                     .font(.system(size: 13, weight: .semibold))
                 if !sub.plan.isEmpty {
@@ -142,7 +139,9 @@ struct ToolCard: View {
                 if let credits = usage.credits, usage.windows.isEmpty || tool == .codex {
                     CreditsLine(credits: credits)
                 }
-                if let error = usage.error {
+                // A failed refresh keeps the last good numbers; only flag it when nothing usable is shown.
+                if let error = usage.error,
+                   usage.windows.isEmpty && usage.credits == nil || usage.fetchedAt < .now.addingTimeInterval(-30 * 60) {
                     Text(error)
                         .font(.caption2)
                         .foregroundStyle(.secondary)

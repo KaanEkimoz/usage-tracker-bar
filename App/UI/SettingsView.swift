@@ -13,7 +13,7 @@ struct SettingsView: View {
                 Section("Araçlar") {
                     ForEach(ToolID.allCases) { tool in
                         HStack {
-                            Label(tool.displayName, systemImage: tool.symbol)
+                            Label { Text(tool.displayName) } icon: { ToolIcon(tool: tool, size: 15) }
                             Spacer()
                             if state.binding(tool).enabled, state.binding(tool).price > 0 {
                                 Text(Fmt.price(state.binding(tool).price, state.binding(tool).currency))
