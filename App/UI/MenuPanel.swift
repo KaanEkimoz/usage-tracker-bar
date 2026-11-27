@@ -188,17 +188,17 @@ struct ToolRow: View {
         let sub = state.binding(tool)
         let usage = state.displayUsage(tool)
         let windows = Array(usage?.windows.prefix(3) ?? [])
-        let headline = headlineRemaining(usage)
+        let headline = headlineUsed(usage)
         // Name the limit the big number belongs to, so "%12" can't be misread.
         let headlineLabel = windows.count > 1
-            ? windows.min(by: { $0.remainingPercent < $1.remainingPercent }).map { "\($0.label) · kaldı" } ?? "kaldı"
-            : "kaldı"
+            ? windows.max(by: { $0.usedPercent < $1.usedPercent }).map { "\($0.label) · kullanıldı" } ?? "kullanıldı"
+            : "kullanıldı"
 
         HStack(alignment: .top, spacing: 12) {
             ToolTile(tool: tool, size: 28)
 
             VStack(alignment: .leading, spacing: 7) {
-                // Title line: name + plan, headline remaining on the right.
+                // Title line: name + plan, headline used % (tightest limit) on the right.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(tool.displayName)
@@ -214,7 +214,7 @@ struct ToolRow: View {
                             Text(Fmt.percent(headline))
                                 .font(.system(size: 17, weight: .semibold, design: .rounded))
                                 .monospacedDigit()
-                                .foregroundStyle(UsageLevel(remaining: headline).textColor)
+                                .foregroundStyle(UsageLevel(used: headline).textColor)
                                 .contentTransition(.numericText(value: headline))
                                 .animation(.smooth(duration: 0.35), value: headline)
                             Text(headlineLabel)
@@ -262,10 +262,8 @@ struct ToolRow: View {
         }
     }
 
-    private func headlineRemaining(_ usage: ToolUsage?) -> Double? {
-        guard let usage else { return nil }
-        if let used = usage.primaryUsedPercent { return 100 - used }
-        return nil
+    private func headlineUsed(_ usage: ToolUsage?) -> Double? {
+        usage?.primaryUsedPercent
     }
 
     private func planLine(_ sub: Subscription) -> String {
@@ -294,7 +292,7 @@ struct ToolRow: View {
     }
 }
 
-/// One limit: label, remaining bar, remaining percent, time to reset.
+/// One limit: label, used bar, used percent, time to reset.
 private struct WindowLine: View {
     let window: UsageWindow
 
@@ -304,20 +302,24 @@ private struct WindowLine: View {
                 .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .frame(width: 92, alignment: .leading)
-            CapacityBar(remaining: window.remainingPercent)
-            Text(Fmt.percent(window.remainingPercent))
+                .frame(width: 80, alignment: .leading)
+            CapacityBar(used: window.usedPercent)
+            Text(Fmt.percent(window.usedPercent))
                 .font(.system(size: 10.5, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(UsageLevel(remaining: window.remainingPercent).textColor)
+                .foregroundStyle(UsageLevel(used: window.usedPercent).textColor)
                 .frame(width: 34, alignment: .trailing)
-            Text(window.resetsAt.flatMap { $0 > .now ? Fmt.countdown(to: $0) : nil } ?? "")
-                .font(.system(size: 10.5))
-                .monospacedDigit()
-                .foregroundStyle(.tertiary)
-                .frame(width: 58, alignment: .trailing)
+            // Ticks every minute while the panel is open, so the countdown never goes stale.
+            TimelineView(.everyMinute) { context in
+                Text(window.resetsAt.map { Fmt.resetText($0, now: context.date) } ?? "")
+                    .font(.system(size: 10.5))
+                    .monospacedDigit()
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+            .frame(width: 86, alignment: .trailing)
         }
-        .help(window.resetsAt.map { "\(window.label): %\(Int(window.remainingPercent.rounded())) kaldı, \($0.formatted(date: .abbreviated, time: .shortened)) sıfırlanır" } ?? "")
+        .help(window.resetsAt.map { "\(window.label): %\(Int(window.usedPercent.rounded())) kullanıldı, \($0.formatted(date: .abbreviated, time: .shortened)) sıfırlanır" } ?? "")
     }
 }
 
@@ -329,9 +331,9 @@ struct CreditsLine: View {
             Text("Kalan \(credits.unit)")
                 .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
-                .frame(width: 92, alignment: .leading)
+                .frame(width: 80, alignment: .leading)
             if let used = credits.usedPercent {
-                CapacityBar(remaining: 100 - used)
+                CapacityBar(used: used)
             } else {
                 Spacer()
             }

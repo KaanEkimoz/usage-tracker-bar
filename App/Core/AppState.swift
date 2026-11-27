@@ -62,11 +62,11 @@ final class AppState {
     var enabledTools: [ToolID] { ToolID.allCases.filter { subscriptions[$0]?.enabled == true } }
     var effectiveUsdTry: Double { manualUsdTry ?? usdTry }
 
-    /// The tool with the least remaining in its tightest limit (drives the menu bar icon).
-    var tightestRemaining: (tool: ToolID, remaining: Double)? {
+    /// The tool whose tightest limit is most used (drives the menu bar icon).
+    var mostUsed: (tool: ToolID, used: Double)? {
         enabledTools
-            .compactMap { t in displayUsage(t)?.primaryUsedPercent.map { (tool: t, remaining: 100 - $0) } }
-            .min { $0.remaining < $1.remaining }
+            .compactMap { t in displayUsage(t)?.primaryUsedPercent.map { (tool: t, used: $0) } }
+            .max { $0.used < $1.used }
     }
 
     var totalMonthlyTRY: Double {

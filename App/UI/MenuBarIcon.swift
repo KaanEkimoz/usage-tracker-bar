@@ -1,28 +1,28 @@
 import AppKit
 import SwiftUI
 
-/// Menu bar icon: a ring that shows how much is left in the tightest limit across all
-/// tracked tools (Batteries metaphor). A percentage appears next to it only when it matters.
+/// Menu bar icon: a ring filled to the most-used limit across all tracked tools.
+/// A percentage appears next to it only when it matters (75%+ used).
 struct MenuBarLabel: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        let tightest = state.tightestRemaining
+        let top = state.mostUsed
         HStack(spacing: 3) {
-            Image(nsImage: MenuBarIcon.image(remaining: tightest?.remaining))
-            if let t = tightest, t.remaining < 25 {
-                Text(Fmt.percent(t.remaining))
+            Image(nsImage: MenuBarIcon.image(used: top?.used))
+            if let t = top, t.used >= 75 {
+                Text(Fmt.percent(t.used))
                     .monospacedDigit()
             }
         }
-        .accessibilityLabel(tightest.map { "Usage Tracker, en düşük: \($0.tool.displayName) %\(Int($0.remaining.rounded())) kaldı" }
+        .accessibilityLabel(top.map { "Usage Tracker, en yüksek: \($0.tool.displayName) %\(Int($0.used.rounded())) kullanıldı" }
                             ?? "Usage Tracker")
     }
 }
 
 enum MenuBarIcon {
     /// Template image so macOS tints it for light/dark menu bars and the highlighted state.
-    static func image(remaining: Double?) -> NSImage {
+    static func image(used: Double?) -> NSImage {
         let size = NSSize(width: 16, height: 16)
         let image = NSImage(size: size, flipped: false) { rect in
             let line: CGFloat = 2
@@ -36,8 +36,8 @@ enum MenuBarIcon {
             track.lineWidth = line
             track.stroke()
 
-            // Remaining arc, clockwise from 12 o'clock.
-            let fraction = max(0, min(1, (remaining ?? 0) / 100))
+            // Used arc, clockwise from 12 o'clock.
+            let fraction = max(0, min(1, (used ?? 0) / 100))
             if fraction > 0 {
                 NSColor.black.setStroke()
                 let arc = NSBezierPath()
@@ -49,7 +49,7 @@ enum MenuBarIcon {
             }
 
             // Center dot when there's no data yet, so the icon never looks broken.
-            if remaining == nil {
+            if used == nil {
                 NSColor.black.setFill()
                 NSBezierPath(ovalIn: NSRect(x: center.x - 1.5, y: center.y - 1.5, width: 3, height: 3)).fill()
             }

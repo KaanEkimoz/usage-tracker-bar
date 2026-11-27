@@ -67,23 +67,23 @@ private struct NextRenewalLine: View {
     }
 }
 
-/// Ring + tile + remaining percent, Batteries-widget style.
+/// Ring + tile + used percent, Batteries-widget style.
 private struct ToolRing: View {
     let row: DashboardSnapshot.Row
     var diameter: CGFloat = 40
 
-    var remaining: Double? { row.usage?.primaryUsedPercent.map { 100 - $0 } }
+    var used: Double? { row.usage?.primaryUsedPercent }
 
     var body: some View {
         VStack(spacing: 4) {
-            CapacityRing(remaining: remaining, lineWidth: max(3, diameter * 0.09)) {
+            CapacityRing(used: used, lineWidth: max(3, diameter * 0.09)) {
                 ToolTile(tool: row.tool, size: diameter * 0.5)
             }
             .frame(width: diameter, height: diameter)
-            Text(remaining.map(Fmt.percent) ?? "—")
+            Text(used.map(Fmt.percent) ?? "—")
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(remaining.map { UsageLevel(remaining: $0).textColor } ?? .secondary)
+                .foregroundStyle(used.map { UsageLevel(used: $0).textColor } ?? .secondary)
         }
     }
 }
@@ -176,7 +176,7 @@ private struct LargeRow: View {
     let row: DashboardSnapshot.Row
 
     var body: some View {
-        let remaining = row.usage?.primaryUsedPercent.map { 100 - $0 }
+        let used = row.usage?.primaryUsedPercent
         HStack(spacing: 10) {
             ToolTile(tool: row.tool, size: 24)
             VStack(alignment: .leading, spacing: 4) {
@@ -188,13 +188,13 @@ private struct LargeRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(remaining.map(Fmt.percent) ?? "—")
+                    Text(used.map(Fmt.percent) ?? "—")
                         .font(.system(size: 12, weight: .semibold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(remaining.map { UsageLevel(remaining: $0).textColor } ?? .secondary)
+                        .foregroundStyle(used.map { UsageLevel(used: $0).textColor } ?? .secondary)
                 }
-                CapacityBar(remaining: remaining ?? 0, height: 3)
-                    .opacity(remaining == nil ? 0.35 : 1)
+                CapacityBar(used: used ?? 0, height: 3)
+                    .opacity(used == nil ? 0.35 : 1)
             }
         }
         .padding(.vertical, 6)
@@ -204,7 +204,7 @@ private struct LargeRow: View {
         var parts: [String] = []
         if !row.plan.isEmpty { parts.append(row.plan) }
         if (row.usage?.windows.count ?? 0) > 1, let label = row.usage?.primaryWindowLabel { parts.append(label) }
-        if let reset = row.usage?.primaryReset, reset > .now { parts.append("↻ \(Fmt.countdown(to: reset))") }
+        if let reset = row.usage?.primaryReset, reset > .now { parts.append("↻ \(Fmt.resetClock(reset))") }
         if let renewal = row.renewal { parts.append(Fmt.shortDate(renewal)) }
         return parts.joined(separator: " · ")
     }

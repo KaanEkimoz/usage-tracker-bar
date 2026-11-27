@@ -19,8 +19,8 @@ enum SnapshotRenderer {
             let name = scheme == .light ? "light" : "dark"
             // Menu bar icon at several fill levels, enlarged for review.
             render(HStack(spacing: 18) {
-                ForEach([nil, 100, 60, 20, 5] as [Double?], id: \.self) { r in
-                    Image(nsImage: MenuBarIcon.image(remaining: r)).resizable().frame(width: 48, height: 48)
+                ForEach([nil, 0, 12, 60, 90] as [Double?], id: \.self) { r in
+                    Image(nsImage: MenuBarIcon.image(used: r)).resizable().frame(width: 48, height: 48)
                 }
             }.padding(20), scheme: scheme, to: dir.appendingPathComponent("menubar-\(name).png"))
             render(MenuPanel().environment(state), scheme: scheme, to: dir.appendingPathComponent("panel-\(name).png"))
