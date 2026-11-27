@@ -27,11 +27,9 @@ struct ToolIcon: View {
 }
 
 extension ToolID {
+    /// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png.
     var iconAssetName: String? {
-        switch self {
-        case .higgsfield: nil
-        default: "ProviderIcon-\(rawValue)"
-        }
+        "ProviderIcon-\(rawValue)"
     }
 
     var brandStyle: AnyShapeStyle {
