@@ -1,0 +1,75 @@
+name: UsageTracker
+options:
+  bundleIdPrefix: com.kaanekimoz
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: 36XQ3B775S
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.10"
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  UsageTracker:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+      - path: Shared
+    dependencies:
+      - target: UsageTrackerWidget
+        embed: true
+    entitlements:
+      path: App/UsageTracker.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - "$(TeamIdentifierPrefix)com.kaanekimoz.usagetracker"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Usage Tracker
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHumanReadableCopyright: "MIT. Based on CodexBar by Peter Steinberger."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kaanekimoz.usagetracker
+        PRODUCT_NAME: UsageTracker
+        ENABLE_APP_SANDBOX: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  UsageTrackerWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Widget
+      - path: Shared
+    dependencies:
+      - sdk: SwiftUI.framework
+      - sdk: WidgetKit.framework
+    entitlements:
+      path: Widget/UsageTrackerWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - "$(TeamIdentifierPrefix)com.kaanekimoz.usagetracker"
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Usage Tracker
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kaanekimoz.usagetracker.widget
+        PRODUCT_NAME: UsageTrackerWidget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        ENABLE_APP_SANDBOX: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"

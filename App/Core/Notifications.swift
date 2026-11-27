@@ -1,0 +1,42 @@
+import Foundation
+import UserNotifications
+
+/// Local reminders N days before each renewal, at 10:00.
+enum Notifications {
+    static let prefix = "renewal."
+
+    static func requestAuthorization() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    static func schedule(_ items: [(ToolID, Date, Subscription)], daysBefore: Int, usdTry: Double) {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { pending in
+            let old = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
+            center.removePendingNotificationRequests(withIdentifiers: old)
+
+            let cal = Calendar.current
+            for (tool, renewal, sub) in items {
+                // Next two cycles so a reminder exists even right after a renewal passes.
+                let component: Calendar.Component = sub.period == .monthly ? .month : .year
+                for cycle in 0..<2 {
+                    guard let date = cal.date(byAdding: component, value: cycle, to: renewal),
+                          let fireDay = cal.date(byAdding: .day, value: -daysBefore, to: date) else { continue }
+                    var comps = cal.dateComponents([.year, .month, .day], from: fireDay)
+                    comps.hour = 10
+                    guard let fire = cal.date(from: comps), fire > .now else { continue }
+
+                    let content = UNMutableNotificationContent()
+                    content.title = "\(tool.displayName) yenileniyor"
+                    let price = Fmt.price(sub.price, sub.currency)
+                    let tl = sub.currency == .USD && usdTry > 0 ? " (≈ \(Fmt.tryAmount(sub.price * usdTry)))" : ""
+                    let when = daysBefore == 0 ? "bugün" : "\(daysBefore) gün sonra"
+                    content.body = "\(sub.plan.isEmpty ? "Abonelik" : sub.plan) \(when), \(Fmt.shortDate(date)) tarihinde yenilenecek: \(price)\(tl)"
+                    content.sound = .default
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                    center.add(UNNotificationRequest(identifier: "\(prefix)\(tool.rawValue).\(cycle)", content: content, trigger: trigger))
+                }
+            }
+        }
+    }
+}

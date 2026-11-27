@@ -1,0 +1,172 @@
+import Foundation
+import Observation
+import WidgetKit
+
+/// Central state: subscriptions (user input), fetched usage, FX rate.
+@MainActor
+@Observable
+final class AppState {
+    static let shared = AppState()
+
+    var subscriptions: [ToolID: Subscription] { didSet { persistSubscriptions() } }
+    var usage: [ToolID: ToolUsage] = [:]
+    var refreshing: Set<ToolID> = []
+    var usdTry: Double { didSet { defaults.set(usdTry, forKey: Keys.usdTry) } }
+    var usdTryUpdatedAt: Date?
+    var manualUsdTry: Double? { didSet { defaults.set(manualUsdTry, forKey: Keys.manualUsdTry) } }
+    var reminderDays: Int { didSet { defaults.set(reminderDays, forKey: Keys.reminderDays); scheduleReminders() } }
+    var lastRefresh: Date?
+
+    private let defaults = UserDefaults.standard
+    private var timer: Timer?
+    private enum Keys {
+        static let subscriptions = "subscriptions.v1"
+        static let usage = "usage.v1"
+        static let usdTry = "fx.usdTry"
+        static let manualUsdTry = "fx.manualUsdTry"
+        static let reminderDays = "reminderDays"
+    }
+
+    static let providers: [ToolID: any UsageProvider] = [
+        .claude: ClaudeProvider(), .codex: CodexProvider(), .gemini: GeminiProvider(),
+        .antigravity: AntigravityProvider(), .grok: GrokProvider(), .elevenlabs: ElevenLabsProvider(),
+    ]
+
+    private init() {
+        let store = UserDefaults.standard
+        var subs: [ToolID: Subscription] = [:]
+        if let data = store.data(forKey: Keys.subscriptions),
+           let saved = try? JSONDecoder().decode([ToolID: Subscription].self, from: data) {
+            subs = saved
+        }
+        for tool in ToolID.allCases where subs[tool] == nil {
+            var sub = Subscription()
+            if tool == .higgsfield { sub.usageMode = .manual }
+            subs[tool] = sub
+        }
+        subscriptions = subs
+        usdTry = store.object(forKey: Keys.usdTry) as? Double ?? 0
+        manualUsdTry = store.object(forKey: Keys.manualUsdTry) as? Double
+        reminderDays = store.object(forKey: Keys.reminderDays) as? Int ?? 3
+        if let data = store.data(forKey: Keys.usage),
+           let saved = try? SharedStore.decoder.decode([ToolID: ToolUsage].self, from: data) {
+            usage = saved
+        }
+    }
+
+    // MARK: Derived
+
+    var enabledTools: [ToolID] { ToolID.allCases.filter { subscriptions[$0]?.enabled == true } }
+    var effectiveUsdTry: Double { manualUsdTry ?? usdTry }
+
+    var totalMonthlyTRY: Double {
+        enabledTools.reduce(0) { $0 + (subscriptions[$1]?.monthlyCostTRY(usdTry: effectiveUsdTry) ?? 0) }
+    }
+
+    func binding(_ tool: ToolID) -> Subscription { subscriptions[tool] ?? Subscription() }
+
+    func update(_ tool: ToolID, _ change: (inout Subscription) -> Void) {
+        var sub = subscriptions[tool] ?? Subscription()
+        change(&sub)
+        subscriptions[tool] = sub
+    }
+
+    /// Effective usage for display: manual entry wins in manual mode.
+    func displayUsage(_ tool: ToolID) -> ToolUsage? {
+        let sub = binding(tool)
+        if sub.usageMode == .manual || !tool.supportsAutoFetch {
+            var u = ToolUsage(isManual: true)
+            u.fetchedAt = sub.manualUpdatedAt ?? .distantPast
+            if let remaining = sub.manualCreditsRemaining {
+                u.credits = Credits(remaining: remaining, total: sub.manualCreditsTotal)
+            } else if let used = sub.manualUsedPercent {
+                u.windows = [UsageWindow(label: "Kullanım", usedPercent: used, resetsAt: nil)]
+            } else {
+                return nil
+            }
+            return u
+        }
+        return usage[tool]
+    }
+
+    // MARK: Lifecycle
+
+    func start() {
+        Notifications.requestAuthorization()
+        Task { await refreshAll() }
+        timer = Timer.scheduledTimer(withTimeInterval: 5 * 60, repeats: true) { _ in
+            Task { @MainActor in await AppState.shared.refreshAll() }
+        }
+        scheduleReminders()
+    }
+
+    func refreshAll() async {
+        async let fx: Void = refreshRate()
+        await withTaskGroup(of: Void.self) { group in
+            for tool in enabledTools where binding(tool).usageMode == .automatic && tool.supportsAutoFetch {
+                group.addTask { await self.refresh(tool) }
+            }
+        }
+        await fx
+        lastRefresh = .now
+        publish()
+    }
+
+    func refresh(_ tool: ToolID) async {
+        guard let provider = Self.providers[tool] else { return }
+        refreshing.insert(tool)
+        defer { refreshing.remove(tool) }
+        do {
+            var result = try await provider.fetch()
+            result.fetchedAt = .now
+            usage[tool] = result
+        } catch {
+            // Keep the last good numbers, attach the error.
+            var stale = usage[tool] ?? ToolUsage(fetchedAt: .distantPast)
+            stale.error = error.localizedDescription
+            usage[tool] = stale
+        }
+        // Fill the plan from the provider when the user hasn't typed one.
+        if let plan = usage[tool]?.detectedPlan, binding(tool).plan.isEmpty {
+            update(tool) { $0.plan = plan }
+        }
+    }
+
+    func refreshRate() async {
+        if let rate = await ExchangeRate.fetchUSDTRY() {
+            usdTry = rate
+            usdTryUpdatedAt = .now
+        }
+    }
+
+    // MARK: Persistence
+
+    private func persistSubscriptions() {
+        if let data = try? JSONEncoder().encode(subscriptions) { defaults.set(data, forKey: Keys.subscriptions) }
+        scheduleReminders()
+        publish()
+    }
+
+    /// Writes the snapshot for the widget and reloads its timelines.
+    func publish() {
+        if let data = try? SharedStore.encoder.encode(usage) { defaults.set(data, forKey: Keys.usage) }
+        let rows = enabledTools.map { tool -> DashboardSnapshot.Row in
+            let sub = binding(tool)
+            return .init(tool: tool, plan: sub.plan, monthlyCostTRY: sub.monthlyCostTRY(usdTry: effectiveUsdTry),
+                         price: sub.price, currency: sub.currency, period: sub.period,
+                         renewal: sub.upcomingRenewal(), usage: displayUsage(tool))
+        }
+        SharedStore.write(DashboardSnapshot(rows: rows, totalMonthlyTRY: totalMonthlyTRY,
+                                            usdTry: effectiveUsdTry, generatedAt: .now))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func scheduleReminders() {
+        let items = enabledTools.compactMap { tool -> (ToolID, Date, Subscription)? in
+            let sub = binding(tool)
+            guard sub.price > 0, let date = sub.upcomingRenewal() else { return nil }
+            return (tool, date, sub)
+        }
+        Notifications.schedule(items, daysBefore: reminderDays, usdTry: effectiveUsdTry)
+    }
+}

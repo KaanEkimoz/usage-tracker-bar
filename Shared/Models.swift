@@ -1,0 +1,176 @@
+import Foundation
+
+/// The AI tools this app tracks.
+enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
+    case claude, codex, gemini, antigravity, grok, elevenlabs, higgsfield
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .claude: "Claude"
+        case .codex: "ChatGPT / Codex"
+        case .gemini: "Gemini"
+        case .antigravity: "Antigravity"
+        case .grok: "Grok"
+        case .elevenlabs: "ElevenLabs"
+        case .higgsfield: "Higgsfield"
+        }
+    }
+
+    var shortName: String {
+        switch self {
+        case .codex: "Codex"
+        default: displayName
+        }
+    }
+
+    /// SF Symbol used as a neutral, brand-free icon.
+    var symbol: String {
+        switch self {
+        case .claude: "sparkle"
+        case .codex: "chevron.left.forwardslash.chevron.right"
+        case .gemini: "diamond"
+        case .antigravity: "arrow.up.circle"
+        case .grok: "bolt"
+        case .elevenlabs: "waveform"
+        case .higgsfield: "film"
+        }
+    }
+
+    /// Whether usage can be fetched automatically.
+    var supportsAutoFetch: Bool { self != .higgsfield }
+
+    var subscriptionURL: URL? {
+        switch self {
+        case .claude: URL(string: "https://claude.ai/settings/usage")
+        case .codex: URL(string: "https://chatgpt.com/codex/settings/usage")
+        case .gemini: URL(string: "https://one.google.com/settings")
+        case .antigravity: URL(string: "https://antigravity.google")
+        case .grok: URL(string: "https://grok.com")
+        case .elevenlabs: URL(string: "https://elevenlabs.io/app/subscription")
+        case .higgsfield: URL(string: "https://higgsfield.ai")
+        }
+    }
+}
+
+enum Currency: String, CaseIterable, Codable, Sendable, Identifiable {
+    case TRY, USD
+    var id: String { rawValue }
+    var symbol: String { self == .TRY ? "₺" : "$" }
+}
+
+enum BillingPeriod: String, CaseIterable, Codable, Sendable, Identifiable {
+    case monthly, yearly
+    var id: String { rawValue }
+    var title: String { self == .monthly ? "Aylık" : "Yıllık" }
+}
+
+/// How the usage value of a tool is obtained.
+enum UsageMode: String, CaseIterable, Codable, Sendable, Identifiable {
+    case automatic, manual
+    var id: String { rawValue }
+}
+
+/// User-entered subscription data for one tool.
+struct Subscription: Codable, Equatable, Sendable {
+    var enabled: Bool = true
+    var plan: String = ""
+    var price: Double = 0
+    var currency: Currency = .USD
+    var period: BillingPeriod = .monthly
+    var nextRenewal: Date?
+    var usageMode: UsageMode = .automatic
+    /// Manual usage: used percent (0...100) when credits are not used.
+    var manualUsedPercent: Double?
+    /// Manual credits (e.g. Higgsfield).
+    var manualCreditsRemaining: Double?
+    var manualCreditsTotal: Double?
+    var manualUpdatedAt: Date?
+
+    /// The upcoming renewal, rolled forward past today.
+    func upcomingRenewal(now: Date = .now, calendar: Calendar = .current) -> Date? {
+        guard var date = nextRenewal else { return nil }
+        let component: Calendar.Component = period == .monthly ? .month : .year
+        let today = calendar.startOfDay(for: now)
+        var guardCount = 0
+        while calendar.startOfDay(for: date) < today, guardCount < 600 {
+            date = calendar.date(byAdding: component, value: 1, to: date) ?? date
+            guardCount += 1
+        }
+        return date
+    }
+
+    /// Monthly cost in TRY.
+    func monthlyCostTRY(usdTry: Double) -> Double {
+        let monthly = period == .monthly ? price : price / 12
+        return currency == .TRY ? monthly : monthly * usdTry
+    }
+}
+
+/// A single limit window, e.g. "5 saat" or "Haftalık".
+struct UsageWindow: Codable, Equatable, Sendable, Identifiable {
+    var label: String
+    var usedPercent: Double
+    var resetsAt: Date?
+    var id: String { label }
+
+    var remainingPercent: Double { max(0, min(100, 100 - usedPercent)) }
+}
+
+struct Credits: Codable, Equatable, Sendable {
+    var remaining: Double
+    var total: Double?
+    var unit: String = "kredi"
+
+    var usedPercent: Double? {
+        guard let total, total > 0 else { return nil }
+        return max(0, min(100, (total - remaining) / total * 100))
+    }
+}
+
+/// Usage result for one tool.
+struct ToolUsage: Codable, Equatable, Sendable {
+    var windows: [UsageWindow] = []
+    var credits: Credits?
+    var detectedPlan: String?
+    var fetchedAt: Date = .now
+    var error: String?
+    var isManual = false
+
+    /// The most constrained window drives the headline percent.
+    var primaryUsedPercent: Double? {
+        if let max = windows.map(\.usedPercent).max() { return max }
+        return credits?.usedPercent
+    }
+
+    var primaryReset: Date? {
+        windows.max(by: { $0.usedPercent < $1.usedPercent })?.resetsAt
+    }
+}
+
+/// Everything the menu panel and widget need, written to the App Group.
+struct DashboardSnapshot: Codable, Sendable {
+    struct Row: Codable, Sendable, Identifiable {
+        var tool: ToolID
+        var plan: String
+        var monthlyCostTRY: Double
+        var price: Double
+        var currency: Currency
+        var period: BillingPeriod
+        var renewal: Date?
+        var usage: ToolUsage?
+        var id: String { tool.rawValue }
+    }
+
+    var rows: [Row]
+    var totalMonthlyTRY: Double
+    var usdTry: Double
+    var generatedAt: Date
+
+    static let empty = DashboardSnapshot(rows: [], totalMonthlyTRY: 0, usdTry: 0, generatedAt: .distantPast)
+
+    var nextRenewal: Row? {
+        rows.filter { $0.renewal != nil }.min { $0.renewal! < $1.renewal! }
+    }
+}
