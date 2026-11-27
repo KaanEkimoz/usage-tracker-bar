@@ -14,6 +14,12 @@ enum SnapshotRenderer {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let state = AppState.shared
         await state.refreshAll()
+        // Exercise reordering: move Meshy to the top, render, then restore the user's order.
+        let savedOrder = state.toolOrder
+        if args.contains("--test-reorder"), let from = state.toolOrder.firstIndex(of: .meshy) {
+            state.moveTools(from: IndexSet(integer: from), to: 0)
+        }
+        defer { if args.contains("--test-reorder") { state.toolOrder = savedOrder } }
 
         for scheme in [ColorScheme.light, .dark] {
             let name = scheme == .light ? "light" : "dark"

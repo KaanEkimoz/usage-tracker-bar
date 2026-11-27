@@ -15,6 +15,13 @@ final class AppState {
     var usdTryUpdatedAt: Date?
     var manualUsdTry: Double? { didSet { defaults.set(manualUsdTry, forKey: Keys.manualUsdTry) } }
     var reminderDays: Int { didSet { defaults.set(reminderDays, forKey: Keys.reminderDays); scheduleReminders() } }
+    /// User-chosen display order (Settings sidebar); drives the panel and the widget.
+    var toolOrder: [ToolID] {
+        didSet {
+            defaults.set(toolOrder.map(\.rawValue), forKey: Keys.toolOrder)
+            publish()
+        }
+    }
     var lastRefresh: Date?
     /// Tool the Settings window should open to (set by the panel).
     var settingsFocus: ToolID?
@@ -27,6 +34,7 @@ final class AppState {
         static let usdTry = "fx.usdTry"
         static let manualUsdTry = "fx.manualUsdTry"
         static let reminderDays = "reminderDays"
+        static let toolOrder = "toolOrder.v1"
     }
 
     static let providers: [ToolID: any UsageProvider] = [
@@ -51,6 +59,9 @@ final class AppState {
         usdTry = store.object(forKey: Keys.usdTry) as? Double ?? 0
         manualUsdTry = store.object(forKey: Keys.manualUsdTry) as? Double
         reminderDays = store.object(forKey: Keys.reminderDays) as? Int ?? 3
+        // Saved order first; tools added in later versions go to the end.
+        let saved = (store.stringArray(forKey: Keys.toolOrder) ?? []).compactMap(ToolID.init(rawValue:))
+        toolOrder = saved + ToolID.allCases.filter { !saved.contains($0) }
         if let data = store.data(forKey: Keys.usage),
            let saved = try? SharedStore.decoder.decode([ToolID: ToolUsage].self, from: data) {
             usage = saved
@@ -59,7 +70,19 @@ final class AppState {
 
     // MARK: Derived
 
-    var enabledTools: [ToolID] { ToolID.allCases.filter { subscriptions[$0]?.enabled == true } }
+    var enabledTools: [ToolID] { toolOrder.filter { subscriptions[$0]?.enabled == true } }
+
+    func moveTools(from source: IndexSet, to destination: Int) {
+        toolOrder.move(fromOffsets: source, toOffset: destination)
+    }
+
+    /// Keyboard/menu alternative to dragging.
+    func move(_ tool: ToolID, by offset: Int) {
+        guard let i = toolOrder.firstIndex(of: tool) else { return }
+        let j = i + offset
+        guard toolOrder.indices.contains(j) else { return }
+        toolOrder.swapAt(i, j)
+    }
     var effectiveUsdTry: Double { manualUsdTry ?? usdTry }
 
     /// The tool whose tightest limit is most used (drives the menu bar icon).

@@ -501,6 +501,16 @@
         }
       }
     },
+    "Drag to reorder. The panel and widget use this order.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıralamak için sürükleyin. Panel ve widget bu sırayı kullanır."
+          }
+        }
+      }
+    },
     "Enter": {
       "localizations": {
         "tr": {
@@ -677,6 +687,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aylık toplam"
+          }
+        }
+      }
+    },
+    "Move Down": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aşağı Taşı"
+          }
+        }
+      }
+    },
+    "Move Up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yukarı Taşı"
           }
         }
       }

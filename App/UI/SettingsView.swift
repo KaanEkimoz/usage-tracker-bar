@@ -10,8 +10,8 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Section("Tools") {
-                    ForEach(ToolID.allCases) { tool in
+                Section {
+                    ForEach(state.toolOrder) { tool in
                         HStack {
                             Label { Text(verbatim: tool.displayName) } icon: { ToolTile(tool: tool, size: 20) }
                             Spacer()
@@ -24,7 +24,20 @@ struct SettingsView: View {
                         }
                         .opacity(state.binding(tool).enabled ? 1 : 0.5)
                         .tag(Selection.tool(tool))
+                        .contextMenu {
+                            Button("Move Up") { withAnimation(.smooth) { state.move(tool, by: -1) } }
+                                .disabled(state.toolOrder.first == tool)
+                            Button("Move Down") { withAnimation(.smooth) { state.move(tool, by: 1) } }
+                                .disabled(state.toolOrder.last == tool)
+                        }
                     }
+                    .onMove { state.moveTools(from: $0, to: $1) }
+                } header: {
+                    Text("Tools")
+                } footer: {
+                    Text("Drag to reorder. The panel and widget use this order.")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
                 }
                 Section {
                     Label {

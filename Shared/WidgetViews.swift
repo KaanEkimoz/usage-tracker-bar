@@ -88,7 +88,7 @@ private struct ToolRing: View {
     }
 }
 
-/// Tools that actually report usage come first, tightest first.
+/// Small widget only fits three: show the most-used ones, tightest first.
 private func ringRows(_ snap: DashboardSnapshot) -> [DashboardSnapshot.Row] {
     let withUsage = snap.rows.filter { $0.usage?.primaryUsedPercent != nil }
         .sorted { ($0.usage?.primaryUsedPercent ?? 0) > ($1.usage?.primaryUsedPercent ?? 0) }
@@ -134,7 +134,7 @@ private struct MediumLayout: View {
             }
             .frame(width: 108, alignment: .leading)
 
-            let rows = Array(ringRows(snap).prefix(8))
+            let rows = Array(snap.rows.prefix(8))   // user order from Settings
             let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 4)
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(rows) { ToolRing(row: $0, diameter: 36) }

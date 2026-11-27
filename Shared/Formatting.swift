@@ -61,7 +61,12 @@ enum Fmt {
     static func resetText(_ date: Date, now: Date = .now) -> String {
         if date <= now { return String(localized: "now") }
         if date.timeIntervalSince(now) < 20 * 3600 {
-            return "\(resetClock(date, now: now)) · \(countdown(to: date, now: now))"
+            // The clock already gives the exact time, so past an hour the countdown only needs hours.
+            let minutes = Int((date.timeIntervalSince(now) / 60).rounded(.up))
+            let left = minutes >= 60
+                ? Duration.seconds((minutes / 60) * 3600).formatted(.units(allowed: [.hours], width: .abbreviated).locale(locale))
+                : countdown(to: date, now: now)
+            return "\(resetClock(date, now: now)) · \(left)"
         }
         return resetClock(date, now: now)
     }
