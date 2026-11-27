@@ -9,7 +9,7 @@ struct GrokProvider: UsageProvider {
 
     func fetch() async throws -> ToolUsage {
         guard let token = Self.token() else {
-            throw ProviderError("Grok girişi yok. `grok login` çalıştırın ya da Ayarlar'a token yapıştırın.")
+            throw ProviderError(String(localized: "No Grok sign-in. Run `grok login` or paste a token in Settings."))
         }
         var req = URLRequest(url: Self.billingURL)
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -27,9 +27,9 @@ struct GrokProvider: UsageProvider {
         let tier = config.string("subscriptionTier") ?? root.string("subscriptionTier")
         // proto3 drops zero values, so a missing percent is "unknown" (CodexBar treats it the same way).
         guard let used else {
-            return ToolUsage(detectedPlan: tier.map(Self.prettyPlan), error: "Grok kullanım yüzdesi bildirmedi")
+            return ToolUsage(detectedPlan: tier.map(Self.prettyPlan), error: String(localized: "Grok didn't report a usage percentage"))
         }
-        let windows = [UsageWindow(label: "Kredi", usedPercent: used, resetsAt: reset)]
+        let windows = [UsageWindow(label: String(localized: "Credits"), usedPercent: used, resetsAt: reset)]
         return ToolUsage(windows: windows, detectedPlan: tier.map(Self.prettyPlan))
     }
 

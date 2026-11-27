@@ -5,7 +5,7 @@ import SwiftUI
 /// how much is left in each tool, and what all of it costs per month.
 struct MenuPanel: View {
     @Environment(AppState.self) private var state
-    @Environment(\.openWindow) private var openWindow
+    var openSettings: (ToolID?) -> Void = { SettingsWindowController.shared.show(focus: $0) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,51 +37,27 @@ struct MenuPanel: View {
     private var header: some View {
         HStack(alignment: .lastTextBaseline) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Aylık toplam")
+                Text("Monthly total")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
-                Text(Fmt.tryAmount(state.totalMonthlyTRY))
+                Text(verbatim: Fmt.tryAmount(state.totalMonthlyTRY))
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
                     .tracking(-0.6)
                     .monospacedDigit()
                     .contentTransition(.numericText(value: state.totalMonthlyTRY))
                     .animation(.smooth(duration: 0.35), value: state.totalMonthlyTRY)
-                Text(subtitle)
+                Text(verbatim: subtitle)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
-            Spacer(minLength: 12)
-            if let next = nextRenewal {
-                let soon = Fmt.daysUntil(next.1) <= state.reminderDays
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text("Sıradaki yenileme")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 5) {
-                        ToolTile(tool: next.0, size: 14)
-                        Text("\(next.0.shortName) · \(Fmt.renewalPhrase(next.1))")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(soon ? .orange : .primary)
-                    }
-                }
-            }
+            Spacer(minLength: 0)
         }
     }
 
     private var subtitle: String {
         let paid = state.enabledTools.filter { state.binding($0).price > 0 }.count
-        var parts = ["\(paid) ücretli abonelik"]
-        if state.effectiveUsdTry > 0 {
-            parts.append("1 $ = \(state.effectiveUsdTry.formatted(.number.precision(.fractionLength(2)).locale(Fmt.tr))) ₺")
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    private var nextRenewal: (ToolID, Date)? {
-        state.enabledTools
-            .compactMap { t in state.binding(t).upcomingRenewal().map { (t, $0) } }
-            .min { $0.1 < $1.1 }
+        return String(localized: "\(paid) Paid Subscriptions")
     }
 
     private var emptyState: some View {
@@ -89,9 +65,9 @@ struct MenuPanel: View {
             Image(systemName: "square.stack.3d.up.slash")
                 .font(.system(size: 24))
                 .foregroundStyle(.tertiary)
-            Text("Takip edilen araç yok")
+            Text("No tools tracked")
                 .font(.system(size: 13, weight: .semibold))
-            Button("Araç Seç…") { openSettings(nil) }
+            Button("Choose Tools…") { openSettings(nil) }
                 .controlSize(.small)
         }
         .frame(maxWidth: .infinity)
@@ -100,30 +76,16 @@ struct MenuPanel: View {
 
     // MARK: Footer
 
+    /// Settings and Quit live in the menu bar item's right-click menu.
     private var footer: some View {
-        HStack(spacing: 10) {
+        HStack {
             RefreshButton()
             Spacer()
-            Button("Ayarlar…") { openSettings(nil) }
-                .keyboardShortcut(",", modifiers: .command)
-            Button {
-                NSApp.terminate(nil)
-            } label: {
-                Image(systemName: "power")
-            }
-            .help("Usage Tracker'dan çık")
-            .keyboardShortcut("q", modifiers: .command)
         }
         .buttonStyle(.borderless)
         .font(.system(size: 12))
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
-    }
-
-    private func openSettings(_ tool: ToolID?) {
-        state.settingsFocus = tool
-        openWindow(id: "settings")
-        NSApp.activate(ignoringOtherApps: true)
     }
 }
 
@@ -143,18 +105,18 @@ private struct RefreshButton: View {
                                value: busy)
                 Group {
                     if busy {
-                        Text("Yenileniyor…")
+                        Text("Refreshing…")
                     } else if let last = state.lastRefresh {
-                        Text("Güncellendi \(last.formatted(.relative(presentation: .named).locale(Fmt.tr)))")
+                        Text("Updated \(Fmt.relative(last))")
                     } else {
-                        Text("Yenile")
+                        Text("Refresh")
                     }
                 }
                 .foregroundStyle(.secondary)
             }
         }
         .disabled(busy)
-        .help("Tümünü yenile (⌘R)")
+        .help(Text("Refresh all (⌘R)"))
         .keyboardShortcut("r", modifiers: .command)
     }
 }
@@ -191,8 +153,8 @@ struct ToolRow: View {
         let headline = headlineUsed(usage)
         // Name the limit the big number belongs to, so "%12" can't be misread.
         let headlineLabel = windows.count > 1
-            ? windows.max(by: { $0.usedPercent < $1.usedPercent }).map { "\($0.label) · kullanıldı" } ?? "kullanıldı"
-            : "kullanıldı"
+            ? windows.max(by: { $0.usedPercent < $1.usedPercent }).map { String(localized: "\($0.label) · used") } ?? String(localized: "used")
+            : String(localized: "used")
 
         HStack(alignment: .top, spacing: 12) {
             ToolTile(tool: tool, size: 28)
@@ -217,7 +179,7 @@ struct ToolRow: View {
                                 .foregroundStyle(UsageLevel(used: headline).textColor)
                                 .contentTransition(.numericText(value: headline))
                                 .animation(.smooth(duration: 0.35), value: headline)
-                            Text(headlineLabel)
+                            Text(verbatim: headlineLabel)
                                 .font(.system(size: 10))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -241,7 +203,7 @@ struct ToolRow: View {
                     let soon = Fmt.daysUntil(renewal) <= state.reminderDays
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
-                        Text("\(Fmt.shortDate(renewal)) tarihinde yenilenir · \(Fmt.renewalPhrase(renewal))")
+                        Text("Renews \(Fmt.shortDate(renewal)) · \(Fmt.renewalPhrase(renewal))")
                     }
                     .font(.system(size: 10.5))
                     .foregroundStyle(soon ? AnyShapeStyle(.orange) : AnyShapeStyle(.tertiary))
@@ -253,12 +215,12 @@ struct ToolRow: View {
         .contentShape(Rectangle())
         .contextMenu {
             if let url = tool.subscriptionURL {
-                Button("Hesap Sayfasını Aç") { NSWorkspace.shared.open(url) }
+                Button("Open Account Page") { NSWorkspace.shared.open(url) }
             }
             if tool.supportsAutoFetch, sub.usageMode == .automatic {
-                Button("Yenile") { Task { await state.refresh(tool); state.publish() } }
+                Button("Refresh") { Task { await state.refresh(tool); state.publish() } }
             }
-            Button("\(tool.displayName) Ayarları…") { openSettings(tool) }
+            Button("\(tool.displayName) Settings…") { openSettings(tool) }
         }
     }
 
@@ -268,11 +230,11 @@ struct ToolRow: View {
 
     private func planLine(_ sub: Subscription) -> String {
         var parts: [String] = []
-        parts.append(sub.plan.isEmpty ? "Plan girilmedi" : sub.plan)
+        parts.append(sub.plan.isEmpty ? String(localized: "No plan set") : sub.plan)
         if sub.price > 0 {
-            parts.append(Fmt.price(sub.price, sub.currency) + (sub.period == .yearly ? "/yıl" : "/ay"))
+            parts.append(Fmt.price(sub.price, sub.currency) + (sub.period == .yearly ? String(localized: "/yr") : String(localized: "/mo")))
             if sub.currency == .USD || sub.period == .yearly {
-                parts.append("≈ \(Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry)))/ay")
+                parts.append("≈ " + Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry)) + String(localized: "/mo"))
             }
         }
         return parts.joined(separator: " · ")
@@ -282,13 +244,13 @@ struct ToolRow: View {
     @ViewBuilder private func statusAction(_ usage: ToolUsage?) -> some View {
         let manual = state.binding(tool).usageMode == .manual || !tool.supportsAutoFetch
         HStack(spacing: 6) {
-            Text(manual ? "Değer yok" : "Bağlı değil")
+            Text(manual ? LocalizedStringKey("No value") : LocalizedStringKey("Not connected"))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
-            Button(manual ? "Gir" : "Bağlan") { openSettings(tool) }
+            Button(manual ? LocalizedStringKey("Enter") : LocalizedStringKey("Connect")) { openSettings(tool) }
                 .controlSize(.small)
         }
-        .help(usage?.error ?? "")
+        .help(Text(verbatim: usage?.error ?? ""))
     }
 }
 
@@ -319,7 +281,7 @@ private struct WindowLine: View {
             }
             .frame(width: 86, alignment: .trailing)
         }
-        .help(window.resetsAt.map { "\(window.label): %\(Int(window.usedPercent.rounded())) kullanıldı, \($0.formatted(date: .abbreviated, time: .shortened)) sıfırlanır" } ?? "")
+        .help(Text(verbatim: window.resetsAt.map { String(localized: "\(window.label): \(Fmt.percent(window.usedPercent)) used, resets \($0.formatted(date: .abbreviated, time: .shortened))") } ?? ""))
     }
 }
 
@@ -328,7 +290,7 @@ struct CreditsLine: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text("Kalan \(credits.unit)")
+            Text("\(credits.unit) left")
                 .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
                 .frame(width: 80, alignment: .leading)
@@ -346,7 +308,7 @@ struct CreditsLine: View {
     }
 
     private var amount: String {
-        let fmt = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0)).locale(Fmt.tr)
+        let fmt = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0)).locale(Fmt.locale)
         if let total = credits.total { return "\(credits.remaining.formatted(fmt)) / \(total.formatted(fmt))" }
         return credits.remaining.formatted(fmt)
     }

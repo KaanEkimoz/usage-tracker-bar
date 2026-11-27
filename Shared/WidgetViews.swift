@@ -13,7 +13,7 @@ struct DashboardWidgetView: View {
                 Image(systemName: "gauge.with.dots.needle.50percent")
                     .font(.system(size: 22))
                     .foregroundStyle(.secondary)
-                Text("Usage Tracker'ı açın")
+                Text("Open Usage Tracker")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
             }
@@ -36,7 +36,7 @@ private struct TotalBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Aylık toplam")
+            Text("Monthly total")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
             Text(Fmt.tryAmount(snap.totalMonthlyTRY))
@@ -123,11 +123,11 @@ private struct MediumLayout: View {
         HStack(alignment: .top, spacing: 14) {
             VStack(alignment: .leading, spacing: 0) {
                 TotalBlock(snap: snap, size: 22)
-                Text("\(snap.rows.filter { $0.price > 0 }.count) abonelik")
+                Text("\(snap.rows.filter { $0.price > 0 }.count) Paid Subscriptions")
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 4)
-                Text("Sıradaki yenileme")
+                Text("Next renewal")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.tertiary)
                 NextRenewalLine(snap: snap, compact: true)
@@ -153,7 +153,7 @@ private struct LargeLayout: View {
                 TotalBlock(snap: snap, size: 26)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Sıradaki yenileme")
+                    Text("Next renewal")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.tertiary)
                     NextRenewalLine(snap: snap)
@@ -217,7 +217,7 @@ extension DashboardSnapshot {
         func row(_ t: ToolID, _ plan: String, _ tl: Double, _ used: Double?, days: Int) -> Row {
             Row(tool: t, plan: plan, monthlyCostTRY: tl, price: tl, currency: .TRY, period: .monthly,
                 renewal: now.addingTimeInterval(Double(days) * 86400),
-                usage: used.map { ToolUsage(windows: [UsageWindow(label: "5 saat", usedPercent: $0,
+                usage: used.map { ToolUsage(windows: [UsageWindow(label: WindowLabel.fiveHour, usedPercent: $0,
                                                                    resetsAt: now.addingTimeInterval(5400))]) })
         }
         return DashboardSnapshot(rows: [

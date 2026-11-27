@@ -15,10 +15,10 @@ struct AntigravityProvider: UsageProvider {
 
     func fetch() async throws -> ToolUsage {
         guard let server = Self.discover() else {
-            throw ProviderError("Antigravity çalışmıyor. Uygulamayı açınca kota otomatik okunur.")
+            throw ProviderError(String(localized: "Antigravity isn't running. Its quota is read automatically when the app is open."))
         }
 
-        var lastError: Error = ProviderError("Antigravity portu bulunamadı")
+        var lastError: Error = ProviderError(String(localized: "Couldn't find Antigravity's port"))
         for port in server.ports {
             do {
                 let status = try? await Self.post(Self.statusPath, body: Self.metadata, port: port, csrf: server.csrf)
@@ -30,7 +30,7 @@ struct AntigravityProvider: UsageProvider {
                 if let status, let windows = Self.modelWindows(status), !windows.isEmpty {
                     return ToolUsage(windows: windows, detectedPlan: plan)
                 }
-                lastError = ProviderError("Antigravity kota verisi boş geldi")
+                lastError = ProviderError(String(localized: "Antigravity returned no quota data"))
             } catch {
                 lastError = error
             }
@@ -86,7 +86,7 @@ struct AntigravityProvider: UsageProvider {
         req.setValue("1", forHTTPHeaderField: "Connect-Protocol-Version")
         req.setValue(csrf, forHTTPHeaderField: "X-Codeium-Csrf-Token")
         let (object, _) = try await HTTP.json(req, session: LocalhostTrust.session)
-        guard let json = object as? [String: Any] else { throw ProviderError("Antigravity yanıtı okunamadı") }
+        guard let json = object as? [String: Any] else { throw ProviderError(String(localized: "Couldn't read the Antigravity response")) }
         if let code = json["code"], !(["0", "ok", "success"].contains("\(code)".lowercased())) {
             throw ProviderError("Antigravity hata: \(code)")
         }
@@ -107,7 +107,7 @@ struct AntigravityProvider: UsageProvider {
         guard let groups = payload.array("groups") else { return nil }
         var windows: [UsageWindow] = []
         for group in groups {
-            let name = group.string("displayName") ?? group.string("name") ?? "Kota"
+            let name = group.string("displayName") ?? group.string("name") ?? String(localized: "Quota")
             let buckets = (group.array("buckets") ?? []).filter { ($0["disabled"] as? Bool) != true }
             // The tightest bucket of each group represents it.
             let pairs = buckets.compactMap { b in fraction(b).map { (b, $0) } }

@@ -6,6 +6,8 @@ AI aboneliklerinizi tek yerden izleyen sade bir macOS menü çubuğu uygulaması
 - **Masaüstü widget'ı:** Küçük, orta ve büyük boyutlarda aynı özet.
 - **Yenileme hatırlatıcıları:** Yenilemeden N gün önce saat 10:00'da bildirim gelir.
 - **Kur:** USD→TRY kuru TCMB'nin günlük kurundan alınır, elle de girilebilir.
+- **Menü çubuğu:** Sol tık paneli açar; sağ tık Ayarlar, Yenile ve Çıkış menüsünü gösterir.
+- **Dil:** İngilizce ve Türkçe. macOS dilini izler; tarih, saat ve yüzde biçimleri de sistem ayarlarına uyar.
 
 [CodexBar](https://github.com/steipete/CodexBar) (MIT) temel alınmıştır. Sağlayıcıların veri çekme mantığı CodexBar'ın kodundan sadeleştirilerek taşındı.
 

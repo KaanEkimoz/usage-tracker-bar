@@ -8,7 +8,7 @@ struct MeshyProvider: UsageProvider {
 
     func fetch() async throws -> ToolUsage {
         guard let key = SecretStore.get(SecretStore.meshyKey) ?? ProcessInfo.processInfo.environment["MESHY_API_KEY"] else {
-            throw ProviderError("Meshy API anahtarı yok. Ayarlar'dan ekleyin.")
+            throw ProviderError(String(localized: "No Meshy API key. Add one in Settings."))
         }
         var req = URLRequest(url: Self.url)
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
@@ -17,9 +17,9 @@ struct MeshyProvider: UsageProvider {
         do {
             json = try await HTTP.json(req).0 as? [String: Any] ?? [:]
         } catch let e as HTTPStatusError where e.status == 401 || e.status == 403 {
-            throw ProviderError("Meshy API anahtarı geçersiz.")
+            throw ProviderError(String(localized: "Invalid Meshy API key."))
         }
-        guard let balance = json.double("balance") else { throw ProviderError("Meshy yanıtı okunamadı") }
+        guard let balance = json.double("balance") else { throw ProviderError(String(localized: "Couldn't read the Meshy response")) }
         // Total is filled from the user's "monthly credits" setting, if given (AppState).
         return ToolUsage(credits: Credits(remaining: balance, total: nil))
     }

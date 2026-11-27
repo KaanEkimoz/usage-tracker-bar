@@ -13,14 +13,14 @@ struct GeminiProvider: UsageProvider {
 
     func fetch() async throws -> ToolUsage {
         guard var creds = Home.readJSON(Self.credsURL) else {
-            throw ProviderError("Gemini CLI girişi yok. Kullanımı elle girebilirsiniz.")
+            throw ProviderError(String(localized: "No Gemini CLI sign-in. You can enter usage manually."))
         }
         var token = creds.string("access_token")
         let expiry = creds.double("expiry_date").map { Date(timeIntervalSince1970: $0 / 1000) }
         if token == nil || (expiry ?? .distantFuture) < .now {
-            guard let refresh = creds.string("refresh_token") else { throw ProviderError("Gemini token'ı yok") }
+            guard let refresh = creds.string("refresh_token") else { throw ProviderError(String(localized: "No Gemini token")) }
             guard let client = Self.oauthClient() else {
-                throw ProviderError("Gemini token'ı süresi dolmuş. `gemini` komutunu bir kez çalıştırın.")
+                throw ProviderError(String(localized: "Gemini token expired. Run `gemini` once."))
             }
             let fresh = try await Self.refresh(refresh, client: client)
             token = fresh.token
@@ -30,7 +30,7 @@ struct GeminiProvider: UsageProvider {
                 try? data.write(to: Self.credsURL, options: .atomic)
             }
         }
-        guard let token else { throw ProviderError("Gemini token'ı yok") }
+        guard let token else { throw ProviderError(String(localized: "No Gemini token")) }
 
         // 1) tier + project
         var load = URLRequest(url: Self.loadURL)
@@ -45,7 +45,7 @@ struct GeminiProvider: UsageProvider {
         if let p = loadJSON["cloudaicompanionProject"] as? [String: Any] { project = p.string("id") ?? p.string("projectId") }
         let plan = Self.planLabel(loadJSON, idToken: creds.string("id_token"))
         if loadJSON.dict("currentTier") == nil, loadJSON.dict("paidTier") == nil, loadJSON["ineligibleTiers"] != nil {
-            throw ProviderError("Google artık bu hesap için Gemini CLI kotası vermiyor. Elle girin.")
+            throw ProviderError(String(localized: "Google no longer reports a Gemini CLI quota for this account. Enter it manually."))
         }
 
         // 2) quota
@@ -58,7 +58,7 @@ struct GeminiProvider: UsageProvider {
         do {
             json = try await HTTP.json(quota).0 as? [String: Any] ?? [:]
         } catch let e as HTTPStatusError where e.status == 403 {
-            throw ProviderError("Gemini kotası bu hesapta yok (abonelik gerekli). Elle girin.")
+            throw ProviderError(String(localized: "No Gemini quota on this account (subscription required). Enter it manually."))
         }
 
         // Lowest remaining fraction per tier (Pro / Flash / Flash-Lite), 24h windows.
@@ -77,9 +77,9 @@ struct GeminiProvider: UsageProvider {
         }
         let windows = ["Pro", "Flash", "Flash-Lite"].compactMap { name -> UsageWindow? in
             guard let (fraction, reset) = best[name] else { return nil }
-            return UsageWindow(label: "Günlük \(name)", usedPercent: (1 - fraction) * 100, resetsAt: reset)
+            return UsageWindow(label: WindowLabel.daily(name), usedPercent: (1 - fraction) * 100, resetsAt: reset)
         }
-        if windows.isEmpty { throw ProviderError("Gemini kota verisi boş geldi") }
+        if windows.isEmpty { throw ProviderError(String(localized: "Gemini returned no quota data")) }
         return ToolUsage(windows: windows, detectedPlan: plan)
     }
 
@@ -143,7 +143,7 @@ struct GeminiProvider: UsageProvider {
         ]
         req.httpBody = comps.percentEncodedQuery?.data(using: .utf8)
         let json = try await HTTP.json(req).0 as? [String: Any] ?? [:]
-        guard let token = json.string("access_token") else { throw ProviderError("Gemini token yenilenemedi") }
+        guard let token = json.string("access_token") else { throw ProviderError(String(localized: "Couldn't refresh the Gemini token")) }
         return (token, json.double("expires_in") ?? 3600)
     }
 }

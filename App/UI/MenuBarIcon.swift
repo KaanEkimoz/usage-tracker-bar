@@ -2,24 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Menu bar icon: a ring filled to the most-used limit across all tracked tools.
-/// A percentage appears next to it only when it matters (75%+ used).
-struct MenuBarLabel: View {
-    @Environment(AppState.self) private var state
-
-    var body: some View {
-        let top = state.mostUsed
-        HStack(spacing: 3) {
-            Image(nsImage: MenuBarIcon.image(used: top?.used))
-            if let t = top, t.used >= 75 {
-                Text(Fmt.percent(t.used))
-                    .monospacedDigit()
-            }
-        }
-        .accessibilityLabel(top.map { "Usage Tracker, en yüksek: \($0.tool.displayName) %\(Int($0.used.rounded())) kullanıldı" }
-                            ?? "Usage Tracker")
-    }
-}
-
+/// A percentage appears next to it only when it matters (75%+ used); see StatusItemController.
 enum MenuBarIcon {
     /// Template image so macOS tints it for light/dark menu bars and the highlighted state.
     static func image(used: Double?) -> NSImage {

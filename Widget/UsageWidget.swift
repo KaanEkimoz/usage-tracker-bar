@@ -35,8 +35,8 @@ struct UsageTrackerWidget: Widget {
             DashboardWidgetEntryView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("AI Abonelikleri")
-        .description("Kalan kullanım hakları ve aylık toplam maliyet.")
+        .configurationDisplayName("AI Subscriptions")
+        .description("How much of each tool you've used, and your monthly total.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

@@ -27,11 +27,11 @@ enum Notifications {
                     guard let fire = cal.date(from: comps), fire > .now else { continue }
 
                     let content = UNMutableNotificationContent()
-                    content.title = "\(tool.displayName) yenileniyor"
+                    content.title = String(localized: "\(tool.displayName) renews soon")
                     let price = Fmt.price(sub.price, sub.currency)
                     let tl = sub.currency == .USD && usdTry > 0 ? " (≈ \(Fmt.tryAmount(sub.price * usdTry)))" : ""
-                    let when = daysBefore == 0 ? "bugün" : "\(daysBefore) gün sonra"
-                    content.body = "\(sub.plan.isEmpty ? "Abonelik" : sub.plan) \(when), \(Fmt.shortDate(date)) tarihinde yenilenecek: \(price)\(tl)"
+                    let plan = sub.plan.isEmpty ? String(localized: "Subscription") : sub.plan
+                    content.body = String(localized: "\(plan) renews \(Fmt.renewalPhrase(date, now: fireDay)) on \(Fmt.shortDate(date)): \(price)\(tl)")
                     content.sound = .default
                     let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
                     center.add(UNNotificationRequest(identifier: "\(prefix)\(tool.rawValue).\(cycle)", content: content, trigger: trigger))

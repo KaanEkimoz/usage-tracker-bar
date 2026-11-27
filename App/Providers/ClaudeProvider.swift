@@ -17,10 +17,10 @@ struct ClaudeProvider: UsageProvider {
 
     func fetch() async throws -> ToolUsage {
         guard let creds = Self.loadCredentials() else {
-            throw ProviderError("Claude Code girişi bulunamadı. Terminalde `claude` ile giriş yapın.")
+            throw ProviderError(String(localized: "No Claude Code sign-in found. Sign in with `claude` in Terminal."))
         }
         if let exp = creds.expiresAt, exp < .now {
-            throw ProviderError("Claude token'ı süresi dolmuş. Claude Code'u bir kez açın, kendisi yeniler.")
+            throw ProviderError(String(localized: "Claude token expired. Open Claude Code once and it will refresh it."))
         }
 
         var json: [String: Any]
@@ -32,16 +32,16 @@ struct ClaudeProvider: UsageProvider {
 
         var windows: [UsageWindow] = []
         let names: [(String, String)] = [
-            ("five_hour", "5 saat"),
-            ("seven_day", "Haftalık"),
-            ("seven_day_opus", "Haftalık Opus"),
-            ("seven_day_sonnet", "Haftalık Sonnet"),
+            ("five_hour", WindowLabel.fiveHour),
+            ("seven_day", WindowLabel.weekly),
+            ("seven_day_opus", WindowLabel.weekly("Opus")),
+            ("seven_day_sonnet", WindowLabel.weekly("Sonnet")),
         ]
         for (key, label) in names {
             guard let w = json.dict(key), let used = w.double("utilization") else { continue }
             windows.append(UsageWindow(label: label, usedPercent: used, resetsAt: DateParse.iso(w.string("resets_at"))))
         }
-        if windows.isEmpty { throw ProviderError("Claude kullanım verisi boş geldi") }
+        if windows.isEmpty { throw ProviderError(String(localized: "Claude returned no usage data")) }
         return ToolUsage(windows: windows, detectedPlan: creds.plan)
     }
 

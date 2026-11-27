@@ -22,7 +22,7 @@ enum HTTP {
 
     static func json(_ request: URLRequest, session: URLSession = HTTP.session) async throws -> (Any, HTTPURLResponse) {
         let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw ProviderError("Geçersiz yanıt") }
+        guard let http = response as? HTTPURLResponse else { throw ProviderError(String(localized: "Invalid response")) }
         let object = (try? JSONSerialization.jsonObject(with: data)) ?? [:]
         if !(200..<300).contains(http.statusCode) {
             let body = String(data: data.prefix(300), encoding: .utf8) ?? ""
@@ -38,9 +38,9 @@ struct HTTPStatusError: LocalizedError {
     let json: Any
     var errorDescription: String? {
         switch status {
-        case 401: "Oturum süresi dolmuş (401)"
-        case 403: "Erişim reddedildi (403)"
-        case 429: "Hız sınırı (429), biraz sonra yenilenecek"
+        case 401: String(localized: "Session expired (401)")
+        case 403: String(localized: "Access denied (403)")
+        case 429: String(localized: "Rate limited (429); will retry shortly")
         default: "HTTP \(status)"
         }
     }

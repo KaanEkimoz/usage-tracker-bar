@@ -1,50 +1,65 @@
 import Foundation
 import SwiftUI
 
+/// All formatting follows the user's macOS language and region.
+/// Money is always shown in TRY (the monthly total is TL by design), with the narrow ₺ symbol.
 enum Fmt {
-    static let tr = Locale(identifier: "tr_TR")
+    static var locale: Locale { .autoupdatingCurrent }
 
     static func tryAmount(_ value: Double, fractionDigits: Int = 0) -> String {
-        value.formatted(.currency(code: "TRY").locale(tr).precision(.fractionLength(fractionDigits)))
+        value.formatted(.currency(code: "TRY").presentation(.narrow).locale(locale)
+            .precision(.fractionLength(fractionDigits)))
     }
 
     static func price(_ value: Double, _ currency: Currency) -> String {
         let digits = value.rounded() == value ? 0 : 2
-        return value.formatted(.currency(code: currency.rawValue).locale(tr).precision(.fractionLength(digits)))
+        return value.formatted(.currency(code: currency.rawValue).presentation(.narrow).locale(locale)
+            .precision(.fractionLength(digits)))
     }
 
+    /// "%12" in Turkish, "12%" in English.
     static func percent(_ value: Double) -> String {
-        "%\(Int(value.rounded()))"
+        (value / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
     }
 
     static func shortDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated).locale(tr))
+        date.formatted(.dateTime.day().month(.abbreviated).locale(locale))
     }
 
-    /// "3 sa 12 dk", "2 gün", "şimdi". Minutes round UP, like the providers' own UIs
-    /// (36 min 59 s left reads "37 dk", never "36 dk").
+    static func number(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+    }
+
+    /// "1 sa 12 dk" / "1 hr, 12 min", "2 gün" / "2 days". Minutes round UP, like the
+    /// providers' own UIs (36 min 59 s left reads 37, never 36).
     static func countdown(to date: Date, now: Date = .now) -> String {
         let seconds = date.timeIntervalSince(now)
-        if seconds <= 0 { return "şimdi" }
+        if seconds <= 0 { return String(localized: "now") }
         let minutes = Int((seconds / 60).rounded(.up))
-        let hours = minutes / 60
-        let days = hours / 24
-        if days >= 2 { return "\(days) gün" }
-        if hours >= 1 { return minutes % 60 == 0 ? "\(hours) sa" : "\(hours) sa \(minutes % 60) dk" }
-        return "\(minutes) dk"
+        let days = minutes / 1440
+        if days >= 2 {
+            return Duration.seconds(days * 86400).formatted(.units(allowed: [.days], width: .wide).locale(locale))
+        }
+        return Duration.seconds(minutes * 60).formatted(
+            .units(allowed: [.hours, .minutes], width: .abbreviated, maximumUnitCount: 2).locale(locale))
     }
 
-    /// Wall-clock time of a reset: "02:00" today/tomorrow within a day, else "4 Ara 20:00".
+    /// Wall-clock time of a reset: "02:00" within the day, "Prş 21:09" / "Thu 9:09 PM" within
+    /// the week, else "12 Ara" / "Dec 12". Respects the user's 12/24-hour setting.
     static func resetClock(_ date: Date, now: Date = .now) -> String {
-        if date.timeIntervalSince(now) < 20 * 3600 {
-            return date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(tr))
+        let interval = date.timeIntervalSince(now)
+        if interval < 20 * 3600 {
+            return date.formatted(.dateTime.hour().minute().locale(locale))
         }
-        return date.formatted(.dateTime.day().month(.abbreviated).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(tr))
+        if interval < 6.5 * 86400 {
+            return date.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(locale))
+        }
+        return date.formatted(.dateTime.day().month(.abbreviated).locale(locale))
     }
 
     /// Panel form: "02:00 · 37 dk" for short windows, "4 Ara 20:00" for long ones.
     static func resetText(_ date: Date, now: Date = .now) -> String {
-        if date <= now { return "şimdi" }
+        if date <= now { return String(localized: "now") }
         if date.timeIntervalSince(now) < 20 * 3600 {
             return "\(resetClock(date, now: now)) · \(countdown(to: date, now: now))"
         }
@@ -56,25 +71,26 @@ enum Fmt {
         return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day ?? 0
     }
 
-    /// Compact form for tight spaces: "bugün", "yarın", "5 gün".
-    static func renewalShort(_ date: Date, now: Date = .now) -> String {
-        let days = daysUntil(date, now: now)
-        switch days {
-        case ..<0: return "geçti"
-        case 0: return "bugün"
-        case 1: return "yarın"
-        default: return "\(days) gün"
-        }
-    }
-
+    /// "bugün" / "today", "yarın" / "tomorrow", "5 gün sonra" / "in 5 days".
     static func renewalPhrase(_ date: Date, now: Date = .now) -> String {
         let days = daysUntil(date, now: now)
-        switch days {
-        case ..<0: return "geçti"
-        case 0: return "bugün"
-        case 1: return "yarın"
-        default: return "\(days) gün sonra"
-        }
+        if days < 0 { return String(localized: "passed") }
+        let f = RelativeDateTimeFormatter()
+        f.locale = locale
+        f.dateTimeStyle = .named
+        f.unitsStyle = .full
+        return f.localizedString(from: DateComponents(day: days))
+    }
+
+    /// Compact form for tight spaces: "bugün", "yarın", "5 gün" / "today", "tomorrow", "5 days".
+    static func renewalShort(_ date: Date, now: Date = .now) -> String {
+        let days = daysUntil(date, now: now)
+        if days <= 1 { return renewalPhrase(date, now: now) }
+        return Duration.seconds(days * 86400).formatted(.units(allowed: [.days], width: .wide).locale(locale))
+    }
+
+    static func relative(_ date: Date) -> String {
+        date.formatted(.relative(presentation: .named).locale(locale))
     }
 }
 
@@ -129,7 +145,7 @@ struct CapacityBar: View {
         }
         .frame(height: height)
         .accessibilityElement()
-        .accessibilityValue("%\(Int(used.rounded())) kullanıldı")
+        .accessibilityValue(String(localized: "\(Fmt.percent(used)) used"))
     }
 }
 

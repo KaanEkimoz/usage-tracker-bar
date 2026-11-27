@@ -1,0 +1,1414 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ %@": {
+      "shouldTranslate": false
+    },
+    "%@ %@ used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ kullanıldı"
+          }
+        }
+      }
+    },
+    "%@ Settings…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Ayarları…"
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalan %@"
+          }
+        }
+      }
+    },
+    "%@ renews %@ on %@: %@%@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@, %3$@ tarihinde yenilenecek: %4$@%5$@"
+          }
+        }
+      }
+    },
+    "%@ renews soon": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ yakında yenileniyor"
+          }
+        }
+      }
+    },
+    "%@ used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kullanıldı"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "shouldTranslate": false
+    },
+    "%@ · used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · kullanıldı"
+          }
+        }
+      }
+    },
+    "%@: %@ used, resets %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ kullanıldı, %3$@ sıfırlanır"
+          }
+        }
+      }
+    },
+    "%lld Paid Subscriptions": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Paid Subscription"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Paid Subscriptions"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Ücretli Abonelik"
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gün"
+          }
+        }
+      }
+    },
+    "%lld hours": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hours"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld saat"
+          }
+        }
+      }
+    },
+    "/mo": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ay"
+          }
+        }
+      }
+    },
+    "/yr": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/yıl"
+          }
+        }
+      }
+    },
+    "5 hours": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 saat"
+          }
+        }
+      }
+    },
+    "AI Subscriptions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Abonelikleri"
+          }
+        }
+      }
+    },
+    "API key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API anahtarı"
+          }
+        }
+      }
+    },
+    "Access denied (403)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erişim reddedildi (403)"
+          }
+        }
+      }
+    },
+    "Antigravity isn't running. Its quota is read automatically when the app is open.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity çalışmıyor. Uygulama açıkken kota otomatik okunur."
+          }
+        }
+      }
+    },
+    "Antigravity returned no quota data": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity kota verisi döndürmedi"
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik"
+          }
+        }
+      }
+    },
+    "Based on CodexBar by Peter Steinberger (MIT).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peter Steinberger'in CodexBar'ı (MIT) temel alınarak yapılmıştır."
+          }
+        }
+      }
+    },
+    "Bearer token, if ~/.grok/auth.json is missing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.grok/auth.json yoksa Bearer token"
+          }
+        }
+      }
+    },
+    "Billing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faturalama"
+          }
+        }
+      }
+    },
+    "Characters": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karakter"
+          }
+        }
+      }
+    },
+    "Choose Tools…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araç Seç…"
+          }
+        }
+      }
+    },
+    "Claude returned no usage data": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude kullanım verisi döndürmedi"
+          }
+        }
+      }
+    },
+    "Claude token expired. Open Claude Code once and it will refresh it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude token'ının süresi dolmuş. Claude Code'u bir kez açın, kendisi yeniler."
+          }
+        }
+      }
+    },
+    "Codex returned no usage data": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex kullanım verisi döndürmedi"
+          }
+        }
+      }
+    },
+    "Codex session expired. Run `codex login` in Terminal.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex oturumu sona erdi. Terminalde `codex login` çalıştırın."
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlan"
+          }
+        }
+      }
+    },
+    "Connected · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı · %@"
+          }
+        }
+      }
+    },
+    "Connected · updated %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı · %@ güncellendi"
+          }
+        }
+      }
+    },
+    "Couldn't find Antigravity's port": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity portu bulunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't read the Antigravity response": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity yanıtı okunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't read the Codex response": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex yanıtı okunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't read the ElevenLabs response": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElevenLabs yanıtı okunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't read the Meshy response": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meshy yanıtı okunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't refresh the Codex token": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex token'ı yenilenemedi"
+          }
+        }
+      }
+    },
+    "Couldn't refresh the Gemini token": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini token'ı yenilenemedi"
+          }
+        }
+      }
+    },
+    "Credits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredi"
+          }
+        }
+      }
+    },
+    "Credits left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalan kredi"
+          }
+        }
+      }
+    },
+    "Currency": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para birimi"
+          }
+        }
+      }
+    },
+    "Daily %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük %@"
+          }
+        }
+      }
+    },
+    "Enter": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gir"
+          }
+        }
+      }
+    },
+    "Exchange rate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Döviz kuru"
+          }
+        }
+      }
+    },
+    "Gemini returned no quota data": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini kota verisi döndürmedi"
+          }
+        }
+      }
+    },
+    "Gemini token expired. Run `gemini` once.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini token'ının süresi dolmuş. `gemini` komutunu bir kez çalıştırın."
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genel"
+          }
+        }
+      }
+    },
+    "Google no longer reports a Gemini CLI quota for this account. Enter it manually.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google artık bu hesap için Gemini CLI kotası vermiyor. Elle girin."
+          }
+        }
+      }
+    },
+    "Grok didn't report a usage percentage": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grok kullanım yüzdesi bildirmedi"
+          }
+        }
+      }
+    },
+    "Has a renewal date": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenileme tarihi var"
+          }
+        }
+      }
+    },
+    "How much of each tool you've used, and your monthly total.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her aracın kullanımı ve aylık toplam maliyet."
+          }
+        }
+      }
+    },
+    "Invalid ElevenLabs API key.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElevenLabs API anahtarı geçersiz."
+          }
+        }
+      }
+    },
+    "Invalid Meshy API key.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meshy API anahtarı geçersiz."
+          }
+        }
+      }
+    },
+    "Invalid response": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçersiz yanıt"
+          }
+        }
+      }
+    },
+    "Last updated": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son güncelleme"
+          }
+        }
+      }
+    },
+    "Manual": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle"
+          }
+        }
+      }
+    },
+    "Manual rate (empty = automatic)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle kur (boş = otomatik)"
+          }
+        }
+      }
+    },
+    "Monthly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık"
+          }
+        }
+      }
+    },
+    "Monthly credits (optional)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık kredi (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "Monthly total": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık toplam"
+          }
+        }
+      }
+    },
+    "Next renewal": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıradaki yenileme"
+          }
+        }
+      }
+    },
+    "No Claude Code sign-in found. Sign in with `claude` in Terminal.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code girişi bulunamadı. Terminalde `claude` ile giriş yapın."
+          }
+        }
+      }
+    },
+    "No Codex sign-in found. Run `codex login` in Terminal.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex girişi bulunamadı. Terminalde `codex login` çalıştırın."
+          }
+        }
+      }
+    },
+    "No ElevenLabs API key. Add one in Settings (user_read permission is enough).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElevenLabs API anahtarı yok. Ayarlar'dan ekleyin (user_read izni yeterli)."
+          }
+        }
+      }
+    },
+    "No Gemini CLI sign-in. You can enter usage manually.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI girişi yok. Kullanımı elle girebilirsiniz."
+          }
+        }
+      }
+    },
+    "No Gemini quota on this account (subscription required). Enter it manually.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesapta Gemini kotası yok (abonelik gerekli). Elle girin."
+          }
+        }
+      }
+    },
+    "No Gemini token": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini token'ı yok"
+          }
+        }
+      }
+    },
+    "No Grok sign-in. Run `grok login` or paste a token in Settings.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grok girişi yok. `grok login` çalıştırın ya da Ayarlar'a token yapıştırın."
+          }
+        }
+      }
+    },
+    "No Meshy API key. Add one in Settings.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meshy API anahtarı yok. Ayarlar'dan ekleyin."
+          }
+        }
+      }
+    },
+    "No data yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz veri yok"
+          }
+        }
+      }
+    },
+    "No plan set": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan girilmedi"
+          }
+        }
+      }
+    },
+    "No tools tracked": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takip edilen araç yok"
+          }
+        }
+      }
+    },
+    "No value": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değer yok"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı değil"
+          }
+        }
+      }
+    },
+    "Not tracked": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takip edilmiyor"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimler"
+          }
+        }
+      }
+    },
+    "Open Account Page": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap Sayfasını Aç"
+          }
+        }
+      }
+    },
+    "Open Usage Tracker": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker'ı açın"
+          }
+        }
+      }
+    },
+    "Open at login": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum açılınca başlat"
+          }
+        }
+      }
+    },
+    "Per month": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık karşılığı"
+          }
+        }
+      }
+    },
+    "Plan": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        }
+      }
+    },
+    "Price": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücret"
+          }
+        }
+      }
+    },
+    "Quit Usage Tracker": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker'dan Çık"
+          }
+        }
+      }
+    },
+    "Quota": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kota"
+          }
+        }
+      }
+    },
+    "Rate limited (429); will retry shortly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hız sınırı (429); birazdan yeniden denenecek"
+          }
+        }
+      }
+    },
+    "Reads character credits with your ElevenLabs API key. The key is stored in the Keychain.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElevenLabs API anahtarıyla karakter kredisi okunur. Anahtar Keychain'de saklanır."
+          }
+        }
+      }
+    },
+    "Reads model quotas from Antigravity's local language server while the app is open.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity açıkken yerel dil sunucusundan model kotaları okunur."
+          }
+        }
+      }
+    },
+    "Reads remaining credits with your Meshy API key. The key is stored in the Keychain. Enter your monthly credits to see a percentage.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meshy API anahtarıyla kalan kredi okunur. Anahtar Keychain'de saklanır. Aylık kredi miktarını girerseniz yüzde de gösterilir."
+          }
+        }
+      }
+    },
+    "Reads your ChatGPT account's Codex limits via ~/.codex/auth.json.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.codex/auth.json üzerinden ChatGPT hesabınızın Codex limitleri okunur."
+          }
+        }
+      }
+    },
+    "Reads your Claude Code sign-in from the Keychain (5-hour and weekly limits).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code'un Keychain'deki oturumu okunur (5 saatlik ve haftalık limit)."
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenile"
+          }
+        }
+      }
+    },
+    "Refresh all (⌘R)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümünü yenile (⌘R)"
+          }
+        }
+      }
+    },
+    "Refreshing…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenileniyor…"
+          }
+        }
+      }
+    },
+    "Remind me %lld days before renewal": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remind me %lld day before renewal"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remind me %lld days before renewal"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenilemeden %lld gün önce hatırlat"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sil"
+          }
+        }
+      }
+    },
+    "Renewal date": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenileme tarihi"
+          }
+        }
+      }
+    },
+    "Renews %@ · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tarihinde yenilenir · %2$@"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet"
+          }
+        }
+      }
+    },
+    "Session expired (401)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum süresi dolmuş (401)"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar…"
+          }
+        }
+      }
+    },
+    "Show %@ in the panel and widget": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ panelde ve widget'ta gösterilsin"
+          }
+        }
+      }
+    },
+    "Source": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaynak"
+          }
+        }
+      }
+    },
+    "Subscription": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonelik"
+          }
+        }
+      }
+    },
+    "Test": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test et"
+          }
+        }
+      }
+    },
+    "The API key lacks the user_read permission.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API anahtarında user_read izni yok."
+          }
+        }
+      }
+    },
+    "Token (optional)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "Tools": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araçlar"
+          }
+        }
+      }
+    },
+    "Total credits (optional)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplam kredi (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "Track": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takip et"
+          }
+        }
+      }
+    },
+    "USD → TRY (TCMB)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD → TRY (TCMB)"
+          }
+        }
+      }
+    },
+    "Update rate now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuru şimdi güncelle"
+          }
+        }
+      }
+    },
+    "Updated %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellendi: %@"
+          }
+        }
+      }
+    },
+    "Usage": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanım"
+          }
+        }
+      }
+    },
+    "Usage Tracker Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker Ayarları"
+          }
+        }
+      }
+    },
+    "Usage Tracker, highest: %@ %@ used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker, en yüksek: %1$@ %2$@ kullanıldı"
+          }
+        }
+      }
+    },
+    "Usage entered manually": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanım elle giriliyor"
+          }
+        }
+      }
+    },
+    "Uses the Gemini CLI sign-in (~/.gemini/oauth_creds.json). Google may no longer report this quota for personal accounts; switch to Manual if so.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI girişi (~/.gemini/oauth_creds.json) kullanılır. Google bireysel hesaplarda bu kotayı artık vermiyor olabilir; öyleyse Elle seçin."
+          }
+        }
+      }
+    },
+    "Uses ~/.grok/auth.json from `grok login`, or a token pasted here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`grok login` ile oluşan ~/.grok/auth.json ya da buraya yapıştırılan token kullanılır."
+          }
+        }
+      }
+    },
+    "Weekly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık"
+          }
+        }
+      }
+    },
+    "Weekly %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık %@"
+          }
+        }
+      }
+    },
+    "Yearly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıllık"
+          }
+        }
+      }
+    },
+    "characters": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "karakter"
+          }
+        }
+      }
+    },
+    "credits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kredi"
+          }
+        }
+      }
+    },
+    "e.g. 1000": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "örn. 1000"
+          }
+        }
+      }
+    },
+    "e.g. 850": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "örn. 850"
+          }
+        }
+      }
+    },
+    "e.g. Pro": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "örn. Pro"
+          }
+        }
+      }
+    },
+    "now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "şimdi"
+          }
+        }
+      }
+    },
+    "or percent used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ya da kullanılan yüzde"
+          }
+        }
+      }
+    },
+    "passed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geçti"
+          }
+        }
+      }
+    },
+    "used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kullanıldı"
+          }
+        }
+      }
+    },
+    "•••••• saved": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "•••••• kayıtlı"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -4,34 +4,23 @@ import SwiftUI
 @main
 struct UsageTrackerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var state = AppState.shared
 
     var body: some Scene {
-        MenuBarExtra {
-            MenuPanel()
-                .environment(state)
-        } label: {
-            MenuBarLabel()
-                .environment(state)
-        }
-        .menuBarExtraStyle(.window)
-
-        Window("Usage Tracker Ayarları", id: "settings") {
-            SettingsView()
-                .environment(state)
-                .frame(minWidth: 680, minHeight: 500)
-        }
-        .windowResizability(.contentSize)
-        .defaultPosition(.center)
+        // The menu bar item and the Settings window are AppKit-managed (StatusItemController);
+        // SwiftUI needs at least one scene.
+        Settings { EmptyView() }
     }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var statusItem: StatusItemController?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         Task { @MainActor in
             #if DEBUG
             if await SnapshotRenderer.runIfRequested() { NSApp.terminate(nil); return }
             #endif
+            statusItem = StatusItemController(state: AppState.shared)
             AppState.shared.start()
         }
     }

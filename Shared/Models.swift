@@ -66,7 +66,7 @@ enum Currency: String, CaseIterable, Codable, Sendable, Identifiable {
 enum BillingPeriod: String, CaseIterable, Codable, Sendable, Identifiable {
     case monthly, yearly
     var id: String { rawValue }
-    var title: String { self == .monthly ? "Aylık" : "Yıllık" }
+    var title: String { self == .monthly ? String(localized: "Monthly") : String(localized: "Yearly") }
 }
 
 /// How the usage value of a tool is obtained.
@@ -111,7 +111,17 @@ struct Subscription: Codable, Equatable, Sendable {
     }
 }
 
-/// A single limit window, e.g. "5 saat" or "Haftalık".
+/// Localized names for limit windows; labels are stored already localized in snapshots.
+enum WindowLabel {
+    static var fiveHour: String { String(localized: "5 hours") }
+    static var weekly: String { String(localized: "Weekly") }
+    static func weekly(_ model: String) -> String { String(localized: "Weekly \(model)") }
+    static func daily(_ model: String) -> String { String(localized: "Daily \(model)") }
+    static func days(_ n: Int) -> String { String(localized: "\(n) days") }
+    static func hours(_ n: Int) -> String { String(localized: "\(n) hours") }
+}
+
+/// A single limit window, e.g. "5 hours" or "Weekly".
 struct UsageWindow: Codable, Equatable, Sendable, Identifiable {
     var label: String
     var usedPercent: Double
@@ -124,7 +134,7 @@ struct UsageWindow: Codable, Equatable, Sendable, Identifiable {
 struct Credits: Codable, Equatable, Sendable {
     var remaining: Double
     var total: Double?
-    var unit: String = "kredi"
+    var unit: String = String(localized: "credits")
 
     var usedPercent: Double? {
         guard let total, total > 0 else { return nil }

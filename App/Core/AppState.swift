@@ -90,7 +90,7 @@ final class AppState {
             if let remaining = sub.manualCreditsRemaining {
                 u.credits = Credits(remaining: remaining, total: sub.manualCreditsTotal)
             } else if let used = sub.manualUsedPercent {
-                u.windows = [UsageWindow(label: "Kullanım", usedPercent: used, resetsAt: nil)]
+                u.windows = [UsageWindow(label: String(localized: "Usage"), usedPercent: used, resetsAt: nil)]
             } else {
                 return nil
             }

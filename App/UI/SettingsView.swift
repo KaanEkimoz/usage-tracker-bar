@@ -10,13 +10,13 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Section("Araçlar") {
+                Section("Tools") {
                     ForEach(ToolID.allCases) { tool in
                         HStack {
-                            Label { Text(tool.displayName) } icon: { ToolTile(tool: tool, size: 20) }
+                            Label { Text(verbatim: tool.displayName) } icon: { ToolTile(tool: tool, size: 20) }
                             Spacer()
                             if state.binding(tool).enabled, state.binding(tool).price > 0 {
-                                Text(Fmt.price(state.binding(tool).price, state.binding(tool).currency))
+                                Text(verbatim: Fmt.price(state.binding(tool).price, state.binding(tool).currency))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .monospacedDigit()
@@ -28,7 +28,7 @@ struct SettingsView: View {
                 }
                 Section {
                     Label {
-                        Text("Genel")
+                        Text("General")
                     } icon: {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 11, weight: .semibold))
@@ -50,7 +50,7 @@ struct SettingsView: View {
         .onChange(of: state.settingsFocus) { _, _ in applyFocus() }
     }
 
-    /// The panel's "Bağlan / Gir / Ayarlar…" buttons land on the right page.
+    /// The panel's Connect / Enter / Settings… buttons land on the right page.
     private func applyFocus() {
         guard let tool = state.settingsFocus else { return }
         selection = .tool(tool)
@@ -68,6 +68,8 @@ struct ToolSettings: View {
                 set: { value in state.update(tool) { $0[keyPath: keyPath] = value } })
     }
 
+    private var numberFormat: FloatingPointFormatStyle<Double> { .number.locale(Fmt.locale) }
+
     var body: some View {
         let sub = state.binding(tool)
         Form {
@@ -75,61 +77,66 @@ struct ToolSettings: View {
                 HStack(spacing: 14) {
                     ToolTile(tool: tool, size: 44)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tool.displayName)
+                        Text(verbatim: tool.displayName)
                             .font(.system(size: 17, weight: .semibold))
-                        Text(headerStatus)
+                        Text(verbatim: headerStatus)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Toggle("Takip et", isOn: bind(\.enabled))
+                    Toggle("Track", isOn: bind(\.enabled))
                         .labelsHidden()
                         .toggleStyle(.switch)
-                        .help("\(tool.displayName) panelde ve widget'ta gösterilsin")
+                        .help(Text("Show \(tool.displayName) in the panel and widget"))
                 }
                 .padding(.vertical, 4)
             }
 
-            Section("Abonelik") {
-                TextField("Plan", text: bind(\.plan), prompt: Text(state.usage[tool]?.detectedPlan ?? "örn. Pro"))
+            Section("Subscription") {
+                TextField("Plan", text: bind(\.plan),
+                          prompt: state.usage[tool]?.detectedPlan.map { Text(verbatim: $0) } ?? Text("e.g. Pro"))
                 HStack {
-                    TextField("Ücret", value: bind(\.price), format: .number.precision(.fractionLength(0...2)).locale(Fmt.tr))
-                    Picker("", selection: bind(\.currency)) {
-                        ForEach(Currency.allCases) { Text("\($0.symbol) \($0.rawValue)").tag($0) }
+                    TextField("Price", value: bind(\.price),
+                              format: .number.precision(.fractionLength(0...2)).locale(Fmt.locale))
+                    Picker("Currency", selection: bind(\.currency)) {
+                        ForEach(Currency.allCases) { Text(verbatim: "\($0.symbol) \($0.rawValue)").tag($0) }
                     }
                     .labelsHidden()
                     .fixedSize()
                 }
-                Picker("Faturalama", selection: bind(\.period)) {
+                Picker("Billing", selection: bind(\.period)) {
                     ForEach(BillingPeriod.allCases) { Text($0.title).tag($0) }
                 }
-                Toggle("Yenileme tarihi var", isOn: Binding(
+                Toggle("Has a renewal date", isOn: Binding(
                     get: { sub.nextRenewal != nil },
                     set: { on in state.update(tool) { $0.nextRenewal = on ? ($0.nextRenewal ?? .now) : nil } }))
                 if sub.nextRenewal != nil {
-                    DatePicker("Yenileme tarihi", selection: Binding(
+                    DatePicker("Renewal date", selection: Binding(
                         get: { sub.nextRenewal ?? .now },
                         set: { d in state.update(tool) { $0.nextRenewal = d } }), displayedComponents: .date)
-                        .environment(\.locale, Fmt.tr)
                     if let up = sub.upcomingRenewal() {
-                        LabeledContent("Sıradaki yenileme", value: "\(Fmt.shortDate(up)) · \(Fmt.renewalPhrase(up))")
+                        LabeledContent("Next renewal") {
+                            Text(verbatim: "\(Fmt.shortDate(up)) · \(Fmt.renewalPhrase(up))")
+                        }
                     }
                 }
                 if sub.price > 0 {
-                    LabeledContent("Aylık karşılığı", value: Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry), fractionDigits: 2))
+                    LabeledContent("Per month") {
+                        Text(verbatim: Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry), fractionDigits: 2))
+                    }
                 }
             }
 
-            Section("Kullanım") {
+            Section("Usage") {
                 if tool.supportsAutoFetch {
-                    Picker("Kaynak", selection: bind(\.usageMode)) {
-                        Text("Otomatik").tag(UsageMode.automatic)
-                        Text("Elle").tag(UsageMode.manual)
+                    Picker("Source", selection: bind(\.usageMode)) {
+                        Text("Automatic").tag(UsageMode.automatic)
+                        Text("Manual").tag(UsageMode.manual)
                     }
                     .pickerStyle(.segmented)
                 }
                 if sub.usageMode == .automatic && tool.supportsAutoFetch {
-                    Text(sourceDescription).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: sourceDescription).font(.caption).foregroundStyle(.secondary)
                     credentialFields
                     statusRow
                 } else {
@@ -143,53 +150,54 @@ struct ToolSettings: View {
 
     @ViewBuilder private var manualFields: some View {
         let sub = state.binding(tool)
-        TextField("Kalan kredi", value: Binding(
+        TextField("Credits left", value: Binding(
             get: { sub.manualCreditsRemaining },
             set: { v in state.update(tool) { $0.manualCreditsRemaining = v; $0.manualUpdatedAt = .now } }),
-            format: .number.locale(Fmt.tr), prompt: Text("örn. 850"))
-        TextField("Toplam kredi (isteğe bağlı)", value: Binding(
+            format: numberFormat, prompt: Text("e.g. 850"))
+        TextField("Total credits (optional)", value: Binding(
             get: { sub.manualCreditsTotal },
             set: { v in state.update(tool) { $0.manualCreditsTotal = v; $0.manualUpdatedAt = .now } }),
-            format: .number.locale(Fmt.tr), prompt: Text("örn. 1000"))
+            format: numberFormat, prompt: Text("e.g. 1000"))
         if sub.manualCreditsRemaining == nil {
-            TextField("ya da kullanılan yüzde", value: Binding(
+            TextField("or percent used", value: Binding(
                 get: { sub.manualUsedPercent },
                 set: { v in state.update(tool) { $0.manualUsedPercent = v.map { min(100, max(0, $0)) }; $0.manualUpdatedAt = .now } }),
-                format: .number.locale(Fmt.tr), prompt: Text("0–100"))
+                format: numberFormat, prompt: Text(verbatim: "0–100"))
         }
         if let at = sub.manualUpdatedAt {
-            LabeledContent("Son güncelleme", value: at.formatted(.relative(presentation: .named).locale(Fmt.tr)))
+            LabeledContent("Last updated") { Text(verbatim: Fmt.relative(at)) }
         }
     }
 
     @ViewBuilder private var credentialFields: some View {
         switch tool {
         case .elevenlabs:
-            secretField(account: SecretStore.elevenLabsKey, title: "API anahtarı", prompt: "sk_…")
+            secretField(account: SecretStore.elevenLabsKey, title: "API key", prompt: Text(verbatim: "sk_…"))
         case .meshy:
-            secretField(account: SecretStore.meshyKey, title: "API anahtarı", prompt: "msy_…")
-            TextField("Aylık kredi (isteğe bağlı)", value: Binding(
+            secretField(account: SecretStore.meshyKey, title: "API key", prompt: Text(verbatim: "msy_…"))
+            TextField("Monthly credits (optional)", value: Binding(
                 get: { state.binding(tool).manualCreditsTotal },
                 set: { v in state.update(tool) { $0.manualCreditsTotal = v } }),
-                format: .number.locale(Fmt.tr), prompt: Text("örn. 1000"))
+                format: numberFormat, prompt: Text("e.g. 1000"))
         case .grok:
-            secretField(account: SecretStore.grokToken, title: "Token (isteğe bağlı)", prompt: "~/.grok/auth.json yoksa Bearer token")
+            secretField(account: SecretStore.grokToken, title: "Token (optional)",
+                        prompt: Text("Bearer token, if ~/.grok/auth.json is missing"))
         default:
             EmptyView()
         }
     }
 
-    private func secretField(account: String, title: String, prompt: String) -> some View {
+    private func secretField(account: String, title: LocalizedStringKey, prompt: Text) -> some View {
         HStack {
-            SecureField(title, text: $secret, prompt: Text(SecretStore.get(account) != nil ? "•••••• kayıtlı" : prompt))
-            Button("Kaydet") {
+            SecureField(title, text: $secret, prompt: SecretStore.get(account) != nil ? Text("•••••• saved") : prompt)
+            Button("Save") {
                 SecretStore.set(secret, for: account)
                 secret = ""
                 Task { await state.refresh(tool); state.publish() }
             }
             .disabled(secret.isEmpty)
             if SecretStore.get(account) != nil {
-                Button("Sil", role: .destructive) { SecretStore.set(nil, for: account) }
+                Button("Remove", role: .destructive) { SecretStore.set(nil, for: account) }
             }
         }
     }
@@ -198,16 +206,20 @@ struct ToolSettings: View {
         HStack {
             if let u = state.usage[tool] {
                 if let error = u.error {
-                    Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    Label { Text(verbatim: error) } icon: { Image(systemName: "exclamationmark.triangle") }
+                        .foregroundStyle(.orange)
                 } else {
-                    Label("Bağlı · \(u.windows.map { "\($0.label) \(Fmt.percent($0.usedPercent)) kullanıldı" }.joined(separator: ", "))",
-                          systemImage: "checkmark.circle").foregroundStyle(.green)
+                    let summary = u.windows
+                        .map { String(localized: "\($0.label) \(Fmt.percent($0.usedPercent)) used") }
+                        .joined(separator: ", ")
+                    Label { Text("Connected · \(summary)") } icon: { Image(systemName: "checkmark.circle") }
+                        .foregroundStyle(.green)
                 }
             } else {
-                Text("Henüz veri yok").foregroundStyle(.secondary)
+                Text("No data yet").foregroundStyle(.secondary)
             }
             Spacer()
-            Button("Test et") { Task { await state.refresh(tool); state.publish() } }
+            Button("Test") { Task { await state.refresh(tool); state.publish() } }
                 .disabled(state.refreshing.contains(tool))
         }
         .font(.caption)
@@ -215,23 +227,23 @@ struct ToolSettings: View {
 
     private var headerStatus: String {
         let sub = state.binding(tool)
-        if !sub.enabled { return "Takip edilmiyor" }
-        if sub.usageMode == .manual || !tool.supportsAutoFetch { return "Kullanım elle giriliyor" }
-        guard let u = state.usage[tool] else { return "Henüz veri yok" }
-        if u.error != nil && u.windows.isEmpty { return "Bağlı değil" }
-        return "Bağlı · \(u.fetchedAt.formatted(.relative(presentation: .named).locale(Fmt.tr))) güncellendi"
+        if !sub.enabled { return String(localized: "Not tracked") }
+        if sub.usageMode == .manual || !tool.supportsAutoFetch { return String(localized: "Usage entered manually") }
+        guard let u = state.usage[tool] else { return String(localized: "No data yet") }
+        if u.error != nil && u.windows.isEmpty && u.credits == nil { return String(localized: "Not connected") }
+        return String(localized: "Connected · updated \(Fmt.relative(u.fetchedAt))")
     }
 
     private var sourceDescription: String {
         switch tool {
-        case .claude: "Claude Code'un Keychain'deki oturumu okunur (5 saatlik ve haftalık limit)."
-        case .codex: "~/.codex/auth.json üzerinden ChatGPT hesabınızın Codex limitleri okunur."
-        case .gemini: "Gemini CLI girişi (~/.gemini/oauth_creds.json) kullanılır. Bireysel Google hesaplarında Google bu kotayı artık vermiyor olabilir; o zaman Elle seçin."
-        case .antigravity: "Antigravity açıkken yerel dil sunucusundan model kotaları okunur."
-        case .grok: "`grok login` ile oluşan ~/.grok/auth.json ya da buraya yapıştırılan token kullanılır."
-        case .elevenlabs: "ElevenLabs API anahtarıyla karakter kredisi okunur. Anahtar Keychain'de saklanır."
+        case .claude: String(localized: "Reads your Claude Code sign-in from the Keychain (5-hour and weekly limits).")
+        case .codex: String(localized: "Reads your ChatGPT account's Codex limits via ~/.codex/auth.json.")
+        case .gemini: String(localized: "Uses the Gemini CLI sign-in (~/.gemini/oauth_creds.json). Google may no longer report this quota for personal accounts; switch to Manual if so.")
+        case .antigravity: String(localized: "Reads model quotas from Antigravity's local language server while the app is open.")
+        case .grok: String(localized: "Uses ~/.grok/auth.json from `grok login`, or a token pasted here.")
+        case .elevenlabs: String(localized: "Reads character credits with your ElevenLabs API key. The key is stored in the Keychain.")
         case .higgsfield: ""
-        case .meshy: "Meshy API anahtarıyla kalan kredi okunur. Anahtar Keychain'de saklanır. Aylık kredi miktarını girerseniz yüzde de gösterilir."
+        case .meshy: String(localized: "Reads remaining credits with your Meshy API key. The key is stored in the Keychain. Enter your monthly credits to see a percentage.")
         }
     }
 }
@@ -243,20 +255,21 @@ struct GeneralSettings: View {
     var body: some View {
         @Bindable var state = state
         Form {
-            Section("Bildirimler") {
-                Stepper("Yenilemeden \(state.reminderDays) gün önce hatırlat", value: $state.reminderDays, in: 0...14)
+            Section("Notifications") {
+                Stepper("Remind me \(state.reminderDays) days before renewal", value: $state.reminderDays, in: 0...14)
             }
-            Section("Döviz kuru") {
+            Section("Exchange rate") {
                 LabeledContent("USD → TRY (TCMB)") {
-                    Text(state.usdTry > 0 ? state.usdTry.formatted(.number.precision(.fractionLength(4)).locale(Fmt.tr)) : "—")
+                    Text(verbatim: state.usdTry > 0
+                         ? state.usdTry.formatted(.number.precision(.fractionLength(4)).locale(Fmt.locale)) : "—")
                         .monospacedDigit()
                 }
-                TextField("Elle kur (boş = otomatik)", value: $state.manualUsdTry,
-                          format: .number.precision(.fractionLength(0...4)).locale(Fmt.tr))
-                Button("Kuru şimdi güncelle") { Task { await state.refreshRate(); state.publish() } }
+                TextField("Manual rate (empty = automatic)", value: $state.manualUsdTry,
+                          format: .number.precision(.fractionLength(0...4)).locale(Fmt.locale))
+                Button("Update rate now") { Task { await state.refreshRate(); state.publish() } }
             }
-            Section("Uygulama") {
-                Toggle("Oturum açılınca başlat", isOn: $launchAtLogin)
+            Section("App") {
+                Toggle("Open at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in
                         do {
                             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
@@ -264,15 +277,17 @@ struct GeneralSettings: View {
                             launchAtLogin = SMAppService.mainApp.status == .enabled
                         }
                     }
-                LabeledContent("Toplam aylık", value: Fmt.tryAmount(state.totalMonthlyTRY, fractionDigits: 2))
+                LabeledContent("Monthly total") {
+                    Text(verbatim: Fmt.tryAmount(state.totalMonthlyTRY, fractionDigits: 2))
+                }
             }
             Section {
-                Text("CodexBar (Peter Steinberger, MIT) temel alınarak yapılmıştır.")
+                Text("Based on CodexBar by Peter Steinberger (MIT).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Genel")
+        .navigationTitle(Text("General"))
     }
 }
