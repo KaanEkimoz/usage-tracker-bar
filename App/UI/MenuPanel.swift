@@ -189,6 +189,10 @@ struct ToolRow: View {
         let usage = state.displayUsage(tool)
         let windows = Array(usage?.windows.prefix(3) ?? [])
         let headline = headlineRemaining(usage)
+        // Name the limit the big number belongs to, so "%12" can't be misread.
+        let headlineLabel = windows.count > 1
+            ? windows.min(by: { $0.remainingPercent < $1.remainingPercent }).map { "\($0.label) · kaldı" } ?? "kaldı"
+            : "kaldı"
 
         HStack(alignment: .top, spacing: 12) {
             ToolTile(tool: tool, size: 28)
@@ -213,9 +217,10 @@ struct ToolRow: View {
                                 .foregroundStyle(UsageLevel(remaining: headline).textColor)
                                 .contentTransition(.numericText(value: headline))
                                 .animation(.smooth(duration: 0.35), value: headline)
-                            Text("kaldı")
+                            Text(headlineLabel)
                                 .font(.system(size: 10))
                                 .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     } else if state.refreshing.contains(tool) {
                         ProgressView().controlSize(.small)
@@ -226,7 +231,7 @@ struct ToolRow: View {
 
                 if windows.count > 0 {
                     VStack(spacing: 5) {
-                        ForEach(windows) { WindowLine(window: $0, showPercent: windows.count > 1) }
+                        ForEach(windows) { WindowLine(window: $0) }
                     }
                 } else if let credits = usage?.credits {
                     CreditsLine(credits: credits)
@@ -289,9 +294,9 @@ struct ToolRow: View {
     }
 }
 
+/// One limit: label, remaining bar, remaining percent, time to reset.
 private struct WindowLine: View {
     let window: UsageWindow
-    let showPercent: Bool
 
     var body: some View {
         HStack(spacing: 8) {
@@ -301,21 +306,18 @@ private struct WindowLine: View {
                 .lineLimit(1)
                 .frame(width: 92, alignment: .leading)
             CapacityBar(remaining: window.remainingPercent)
-            Group {
-                if let reset = window.resetsAt, reset > .now {
-                    Text(Fmt.countdown(to: reset))
-                } else if showPercent {
-                    Text(Fmt.percent(window.remainingPercent))
-                } else {
-                    Text("")
-                }
-            }
-            .font(.system(size: 10.5))
-            .monospacedDigit()
-            .foregroundStyle(.secondary)
-            .frame(width: 62, alignment: .trailing)
-            .help(window.resetsAt.map { "Sıfırlanma: \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "")
+            Text(Fmt.percent(window.remainingPercent))
+                .font(.system(size: 10.5, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(UsageLevel(remaining: window.remainingPercent).textColor)
+                .frame(width: 34, alignment: .trailing)
+            Text(window.resetsAt.flatMap { $0 > .now ? Fmt.countdown(to: $0) : nil } ?? "")
+                .font(.system(size: 10.5))
+                .monospacedDigit()
+                .foregroundStyle(.tertiary)
+                .frame(width: 58, alignment: .trailing)
         }
+        .help(window.resetsAt.map { "\(window.label): %\(Int(window.remainingPercent.rounded())) kaldı, \($0.formatted(date: .abbreviated, time: .shortened)) sıfırlanır" } ?? "")
     }
 }
 

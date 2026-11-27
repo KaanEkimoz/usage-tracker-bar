@@ -2,7 +2,8 @@ import SwiftUI
 
 /// App-icon style tile for a tool: brand-colored rounded square with the brand mark,
 /// the way System Settings shows its panes. Recognizable even at small sizes.
-/// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png.
+/// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png;
+/// Meshy from the logo SVG on docs.meshy.ai.
 struct ToolTile: View {
     let tool: ToolID
     var size: CGFloat = 24
@@ -51,7 +52,7 @@ struct ToolIcon: View {
 
 extension ToolID {
     /// Whether a brand mark ships in Brand.xcassets for this tool.
-    var hasBrandMark: Bool { self != .meshy }
+    var hasBrandMark: Bool { true }
 
     private static let claudeOrange = Color(red: 0.851, green: 0.467, blue: 0.341) // #D97757
     private static let higgsLime = Color(red: 0.849, green: 0.980, blue: 0.103)
@@ -71,8 +72,7 @@ extension ToolID {
         switch self {
         case .claude: AnyShapeStyle(Self.claudeOrange)
         case .higgsfield: AnyShapeStyle(Self.higgsLime)
-        case .meshy: AnyShapeStyle(Color(white: 0.32))
-        case .gemini, .antigravity: AnyShapeStyle(Color.white)
+        case .gemini, .antigravity, .meshy: AnyShapeStyle(Color.white)
         case .codex, .grok, .elevenlabs: AnyShapeStyle(Color.black)
         }
     }
@@ -81,7 +81,7 @@ extension ToolID {
         switch self {
         case .gemini: AnyShapeStyle(Self.geminiGradient)
         case .antigravity: AnyShapeStyle(Self.antigravityGradient)
-        case .higgsfield: AnyShapeStyle(Color.black)
+        case .higgsfield, .meshy: AnyShapeStyle(Color.black)
         default: AnyShapeStyle(Color.white)
         }
     }
@@ -92,7 +92,7 @@ extension ToolID {
         case .elevenlabs: 0.24
         case .gemini, .claude: 0.18
         case .higgsfield: 0.16
-        case .meshy: 0.22
+        case .meshy: 0.14
         default: 0.2
         }
     }

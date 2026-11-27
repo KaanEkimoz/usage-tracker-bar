@@ -11,8 +11,8 @@ struct UsageTrackerApp: App {
             MenuPanel()
                 .environment(state)
         } label: {
-            Image(systemName: "gauge.with.dots.needle.50percent")
-                .accessibilityLabel("Usage Tracker")
+            MenuBarLabel()
+                .environment(state)
         }
         .menuBarExtraStyle(.window)
 

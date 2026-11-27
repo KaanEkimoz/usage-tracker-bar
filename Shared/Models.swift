@@ -147,6 +147,10 @@ struct ToolUsage: Codable, Equatable, Sendable {
         return credits?.usedPercent
     }
 
+    var primaryWindowLabel: String? {
+        windows.max(by: { $0.usedPercent < $1.usedPercent })?.label
+    }
+
     var primaryReset: Date? {
         windows.max(by: { $0.usedPercent < $1.usedPercent })?.resetsAt
     }

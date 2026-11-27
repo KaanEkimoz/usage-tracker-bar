@@ -17,6 +17,12 @@ enum SnapshotRenderer {
 
         for scheme in [ColorScheme.light, .dark] {
             let name = scheme == .light ? "light" : "dark"
+            // Menu bar icon at several fill levels, enlarged for review.
+            render(HStack(spacing: 18) {
+                ForEach([nil, 100, 60, 20, 5] as [Double?], id: \.self) { r in
+                    Image(nsImage: MenuBarIcon.image(remaining: r)).resizable().frame(width: 48, height: 48)
+                }
+            }.padding(20), scheme: scheme, to: dir.appendingPathComponent("menubar-\(name).png"))
             render(MenuPanel().environment(state), scheme: scheme, to: dir.appendingPathComponent("panel-\(name).png"))
             // macOS widget sizes (points): live data and the full design preview.
             for (snap, tag) in [(SharedStore.read() ?? .preview, "live"), (DashboardSnapshot.preview, "demo")] {

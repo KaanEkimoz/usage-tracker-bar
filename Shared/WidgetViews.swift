@@ -203,6 +203,7 @@ private struct LargeRow: View {
     private var detail: String {
         var parts: [String] = []
         if !row.plan.isEmpty { parts.append(row.plan) }
+        if (row.usage?.windows.count ?? 0) > 1, let label = row.usage?.primaryWindowLabel { parts.append(label) }
         if let reset = row.usage?.primaryReset, reset > .now { parts.append("↻ \(Fmt.countdown(to: reset))") }
         if let renewal = row.renewal { parts.append(Fmt.shortDate(renewal)) }
         return parts.joined(separator: " · ")

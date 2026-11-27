@@ -62,6 +62,13 @@ final class AppState {
     var enabledTools: [ToolID] { ToolID.allCases.filter { subscriptions[$0]?.enabled == true } }
     var effectiveUsdTry: Double { manualUsdTry ?? usdTry }
 
+    /// The tool with the least remaining in its tightest limit (drives the menu bar icon).
+    var tightestRemaining: (tool: ToolID, remaining: Double)? {
+        enabledTools
+            .compactMap { t in displayUsage(t)?.primaryUsedPercent.map { (tool: t, remaining: 100 - $0) } }
+            .min { $0.remaining < $1.remaining }
+    }
+
     var totalMonthlyTRY: Double {
         enabledTools.reduce(0) { $0 + (subscriptions[$1]?.monthlyCostTRY(usdTry: effectiveUsdTry) ?? 0) }
     }

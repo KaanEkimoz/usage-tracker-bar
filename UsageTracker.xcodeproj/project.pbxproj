@@ -38,6 +38,7 @@
 		DE86E962FD281375B72B7C5D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4686DD3FF4BC263024C5FAE2 /* SwiftUI.framework */; };
 		ED4F4137BB88C9ECEB5006B8 /* CodexProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5E8F1DA6382666000C59CA /* CodexProvider.swift */; };
 		EF67AAF42B07141661B87596 /* Brand.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1E42F8C9752C6A75022106DD /* Brand.xcassets */; };
+		F16227CA478271838D0782F5 /* MenuBarIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83BE94DFF5974FC4CD4E134 /* MenuBarIcon.swift */; };
 		FF12FC72E4F075F5EE65EED0 /* UsageTrackerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93D3C598BF818CFB5517D5E /* UsageTrackerApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -88,6 +89,7 @@
 		932209B8149018921D73B43A /* SnapshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotRenderer.swift; sourceTree = "<group>"; };
 		94117DA5783E32837D1BB87B /* ElevenLabsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsProvider.swift; sourceTree = "<group>"; };
 		A9B4C39C50F11F8AC86EAB63 /* UsageTrackerWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsageTrackerWidget.entitlements; sourceTree = "<group>"; };
+		B83BE94DFF5974FC4CD4E134 /* MenuBarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIcon.swift; sourceTree = "<group>"; };
 		BA6EFB7BC48340A0D7A7D9B5 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		BAE2E44D9798B0914EBCDB03 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		BC52F764489A97709C375B3C /* ExchangeRate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeRate.swift; sourceTree = "<group>"; };
@@ -191,6 +193,7 @@
 		AE2ABDCEA7C826BCB27D5E08 /* UI */ = {
 			isa = PBXGroup;
 			children = (
+				B83BE94DFF5974FC4CD4E134 /* MenuBarIcon.swift */,
 				E0070BC941A8AB46B6DC7F47 /* MenuPanel.swift */,
 				BA6EFB7BC48340A0D7A7D9B5 /* SettingsView.swift */,
 				932209B8149018921D73B43A /* SnapshotRenderer.swift */,
@@ -328,6 +331,7 @@
 				1DE0B624033895A83FE9BAA5 /* Formatting.swift in Sources */,
 				B94F65DEA1196E9804E83CC2 /* GeminiProvider.swift in Sources */,
 				5F36F80C45F587FED8E5213D /* GrokProvider.swift in Sources */,
+				F16227CA478271838D0782F5 /* MenuBarIcon.swift in Sources */,
 				4A38E9DB58DEC156E86B85DE /* MenuPanel.swift in Sources */,
 				9282EB962513A9EB21628361 /* MeshyProvider.swift in Sources */,
 				C1DDDD9EBE4812A8A4DA27BA /* Models.swift in Sources */,
