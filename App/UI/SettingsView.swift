@@ -160,6 +160,11 @@ struct ToolSettings: View {
                     DatePicker("Renewal date", selection: Binding(
                         get: { sub.nextRenewal ?? .now },
                         set: { d in state.update(tool) { $0.nextRenewal = d } }), displayedComponents: .date)
+                    if sub.period == .monthly {
+                        Text("Renews on this day every month; in shorter months, on the last day. Enter your original billing day (e.g. the 31st, not Feb 28).")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let up = sub.upcomingRenewal() {
                         LabeledContent("Next renewal") {
                             Text(verbatim: "\(Fmt.shortDate(up)) · \(Fmt.renewalPhrase(up))")

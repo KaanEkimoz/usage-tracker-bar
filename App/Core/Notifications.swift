@@ -16,11 +16,12 @@ enum Notifications {
             center.removePendingNotificationRequests(withIdentifiers: old)
 
             let cal = Calendar.current
-            for (tool, renewal, sub) in items {
+            for (tool, _, sub) in items {
                 // Next two cycles so a reminder exists even right after a renewal passes.
-                let component: Calendar.Component = sub.period == .monthly ? .month : .year
+                // Counted from the anchor so Jan 31 → Feb 28 → Mar 31 (see Subscription.renewal).
+                guard let first = sub.upcomingRenewalCycle(calendar: cal)?.cycle else { continue }
                 for cycle in 0..<2 {
-                    guard let date = cal.date(byAdding: component, value: cycle, to: renewal),
+                    guard let date = sub.renewal(cycle: first + cycle, calendar: cal),
                           let fireDay = cal.date(byAdding: .day, value: -daysBefore, to: date) else { continue }
                     var comps = cal.dateComponents([.year, .month, .day], from: fireDay)
                     comps.hour = 10

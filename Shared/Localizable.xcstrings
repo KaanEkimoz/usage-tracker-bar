@@ -1129,6 +1129,16 @@
         }
       }
     },
+    "Renews on this day every month; in shorter months, on the last day. Enter your original billing day (e.g. the 31st, not Feb 28).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her ay bu gün yenilenir; daha kısa aylarda ayın son günü. Asıl ödeme gününüzü girin (örn. 28 Şubat değil, 31'i)."
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "tr": {

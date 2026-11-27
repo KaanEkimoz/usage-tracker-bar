@@ -92,16 +92,31 @@ struct Subscription: Codable, Equatable, Sendable {
     var manualUpdatedAt: Date?
 
     /// The upcoming renewal, rolled forward past today.
-    func upcomingRenewal(now: Date = .now, calendar: Calendar = .current) -> Date? {
-        guard var date = nextRenewal else { return nil }
-        let component: Calendar.Component = period == .monthly ? .month : .year
+    /// The n-th renewal counted from the anchor date the user entered.
+    ///
+    /// Monthly plans renew on the same calendar day each month (not every 30 days). When that
+    /// day doesn't exist (the 31st in April, the 29th–31st in February) the renewal falls on the
+    /// month's last day and returns to the original day the next month: Jan 31 → Feb 28 → Mar 31.
+    /// This is how the App Store and Stripe (Claude's web billing) handle it. Always counting
+    /// from the anchor avoids drifting to the 28th after February. Yearly: Feb 29 → Feb 28.
+    func renewal(cycle n: Int, calendar: Calendar = .current) -> Date? {
+        guard let anchor = nextRenewal else { return nil }
+        return calendar.date(byAdding: period == .monthly ? .month : .year, value: n, to: anchor)
+    }
+
+    /// First renewal on or after today, plus how many cycles past the anchor it is.
+    func upcomingRenewalCycle(now: Date = .now, calendar: Calendar = .current) -> (date: Date, cycle: Int)? {
+        guard nextRenewal != nil else { return nil }
         let today = calendar.startOfDay(for: now)
-        var guardCount = 0
-        while calendar.startOfDay(for: date) < today, guardCount < 600 {
-            date = calendar.date(byAdding: component, value: 1, to: date) ?? date
-            guardCount += 1
+        for n in 0..<1200 {
+            guard let date = renewal(cycle: n, calendar: calendar) else { return nil }
+            if calendar.startOfDay(for: date) >= today { return (date, n) }
         }
-        return date
+        return nil
+    }
+
+    func upcomingRenewal(now: Date = .now, calendar: Calendar = .current) -> Date? {
+        upcomingRenewalCycle(now: now, calendar: calendar)?.date
     }
 
     /// Monthly cost in TRY.
