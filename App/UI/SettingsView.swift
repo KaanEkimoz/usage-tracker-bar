@@ -75,6 +75,9 @@ struct ToolSettings: View {
     @Environment(AppState.self) private var state
     let tool: ToolID
     @State private var secret = ""
+    @State private var xaiSignedIn = XAIOAuth.isSignedIn
+    @State private var xaiBusy = false
+    @State private var xaiError: String?
 
     private func bind<T>(_ keyPath: WritableKeyPath<Subscription, T>) -> Binding<T> {
         Binding(get: { state.binding(tool)[keyPath: keyPath] },
@@ -231,10 +234,60 @@ struct ToolSettings: View {
                 set: { v in state.update(tool) { $0.manualCreditsTotal = v } }),
                 format: numberFormat, prompt: Text("e.g. 1000"))
         case .grok:
-            secretField(account: SecretStore.grokToken, title: "Token (optional)",
-                        prompt: Text("Bearer token, if ~/.grok/auth.json is missing"))
+            xaiSignIn
+            if !xaiSignedIn {
+                secretField(account: SecretStore.grokToken, title: "Token (optional)",
+                            prompt: Text("Bearer token, if ~/.grok/auth.json is missing"))
+            }
         default:
             EmptyView()
+        }
+    }
+
+    /// "Sign in with xAI": browser sign-in, no Grok CLI needed.
+    @ViewBuilder private var xaiSignIn: some View {
+        if xaiSignedIn {
+            HStack {
+                Label {
+                    Text("Signed in to xAI\(XAIOAuth.tokens?.email.map { " · \($0)" } ?? "")")
+                } icon: {
+                    Image(systemName: "person.crop.circle.badge.checkmark")
+                }
+                Spacer()
+                Button("Sign Out") {
+                    XAIOAuth.signOut()
+                    xaiSignedIn = false
+                    Task { await state.refresh(tool); state.publish() }
+                }
+            }
+        } else {
+            HStack {
+                Button {
+                    xaiBusy = true
+                    xaiError = nil
+                    Task {
+                        do {
+                            _ = try await XAIOAuth.signIn()
+                            xaiSignedIn = true
+                            NSApp.activate(ignoringOtherApps: true)
+                            await state.refresh(tool)
+                            state.publish()
+                        } catch {
+                            xaiError = error.localizedDescription
+                        }
+                        xaiBusy = false
+                    }
+                } label: {
+                    Text(xaiBusy ? "Waiting for browser…" : "Sign in with xAI…")
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(xaiBusy)
+                if xaiBusy { ProgressView().controlSize(.small) }
+                Spacer()
+            }
+            if let xaiError {
+                Text(verbatim: xaiError).font(.caption).foregroundStyle(.orange)
+            }
         }
     }
 
@@ -291,7 +344,7 @@ struct ToolSettings: View {
         case .codex: String(localized: "Reads your ChatGPT account's Codex limits via ~/.codex/auth.json.")
         case .gemini: String(localized: "Uses the Gemini CLI sign-in (~/.gemini/oauth_creds.json). Google may no longer report this quota for personal accounts; switch to Manual if so.")
         case .antigravity: String(localized: "Reads model quotas from Antigravity's local language server while the app is open.")
-        case .grok: String(localized: "Uses ~/.grok/auth.json from `grok login`, or a token pasted here.")
+        case .grok: String(localized: "Sign in with your xAI account in the browser. Alternatively, uses ~/.grok/auth.json from `grok login` or a pasted token.")
         case .elevenlabs: String(localized: "Reads character credits with your ElevenLabs API key. The key is stored in the Keychain.")
         case .higgsfield: ""
         case .meshy: String(localized: "Reads remaining credits with your Meshy API key. The key is stored in the Keychain. Enter your monthly credits to see a percentage.")

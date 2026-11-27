@@ -16,6 +16,7 @@
 		23911E276C5D229310D02B72 /* UsageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6068FBD1B778E27DC8AA6A /* UsageWidget.swift */; };
 		31D1D20DAE8F25D6450358AB /* SnapshotRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932209B8149018921D73B43A /* SnapshotRenderer.swift */; };
 		32FA3DFD2BCBDB9FE2DCC6A9 /* ClaudeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E27F62A6CC31376777A1DFC /* ClaudeProvider.swift */; };
+		411E508132028D136F0F601F /* XAIOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9F9DD9E5D258C57FC79A3FB /* XAIOAuth.swift */; };
 		44ED7606CF1053A7C2A8C437 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50EF12E5509471E76865F2A1 /* AppState.swift */; };
 		4A11D9B8E11A1DE375D1AE22 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A11DC8516368B32EB500521 /* SharedStore.swift */; };
 		4A38E9DB58DEC156E86B85DE /* MenuPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0070BC941A8AB46B6DC7F47 /* MenuPanel.swift */; };
@@ -95,6 +96,7 @@
 		94117DA5783E32837D1BB87B /* ElevenLabsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsProvider.swift; sourceTree = "<group>"; };
 		95DF029ED1784257B0DCC3CA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A9B4C39C50F11F8AC86EAB63 /* UsageTrackerWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsageTrackerWidget.entitlements; sourceTree = "<group>"; };
+		A9F9DD9E5D258C57FC79A3FB /* XAIOAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XAIOAuth.swift; sourceTree = "<group>"; };
 		B83BE94DFF5974FC4CD4E134 /* MenuBarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIcon.swift; sourceTree = "<group>"; };
 		BA6EFB7BC48340A0D7A7D9B5 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		BAE2E44D9798B0914EBCDB03 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -223,6 +225,7 @@
 				73B8CF047D5D9948B24A5F15 /* GrokProvider.swift */,
 				134EB9019C9BCFE160B7AC44 /* MeshyProvider.swift */,
 				1DBE767086C032D82ED5BCDF /* ProviderSupport.swift */,
+				A9F9DD9E5D258C57FC79A3FB /* XAIOAuth.swift */,
 			);
 			path = Providers;
 			sourceTree = "<group>";
@@ -359,6 +362,7 @@
 				1AC95451730DBF46C8C6CE89 /* ToolIcon.swift in Sources */,
 				FF12FC72E4F075F5EE65EED0 /* UsageTrackerApp.swift in Sources */,
 				A462D9B2D71DAD5DE5475444 /* WidgetViews.swift in Sources */,
+				411E508132028D136F0F601F /* XAIOAuth.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

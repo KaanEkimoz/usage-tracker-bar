@@ -2,13 +2,20 @@ import Foundation
 
 /// SuperGrok credit usage via the Grok CLI proxy.
 /// Ported from CodexBar: GrokAuth.swift, GrokCreditsProxyFetcher.swift, GrokPlan.swift.
-/// Token sources: a token pasted in Settings, $GROK_OAUTH_TOKEN, or ~/.grok/auth.json (`grok login`).
+/// Token sources, in order: "Sign in with xAI" (XAIOAuth), a token pasted in Settings,
+/// $GROK_OAUTH_TOKEN, or ~/.grok/auth.json (`grok login`).
 struct GrokProvider: UsageProvider {
     let tool = ToolID.grok
     static let billingURL = URL(string: "https://cli-chat-proxy.grok.com/v1/billing?format=credits")!
 
     func fetch() async throws -> ToolUsage {
-        guard let token = Self.token() else {
+        let oauthToken: String?
+        do {
+            oauthToken = try await XAIOAuth.validAccessToken()
+        } catch {
+            throw ProviderError(String(localized: "Your xAI sign-in expired. Sign in again in Settings."))
+        }
+        guard let token = oauthToken ?? Self.token() else {
             throw ProviderError(String(localized: "No Grok sign-in. Run `grok login` or paste a token in Settings."))
         }
         var req = URLRequest(url: Self.billingURL)

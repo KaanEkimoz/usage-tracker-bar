@@ -391,6 +391,16 @@
         }
       }
     },
+    "Couldn't complete sign-in: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş tamamlanamadı: %@"
+          }
+        }
+      }
+    },
     "Couldn't find Antigravity's port": {
       "localizations": {
         "tr": {
@@ -457,6 +467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemini token'ı yenilenemedi"
+          }
+        }
+      }
+    },
+    "Couldn't start the sign-in listener (port in use). Try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş dinleyicisi başlatılamadı (port kullanımda). Tekrar deneyin."
           }
         }
       }
@@ -1139,6 +1159,16 @@
         }
       }
     },
+    "Return to Usage Tracker and try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker'a dönüp tekrar deneyin."
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "tr": {
@@ -1175,6 +1205,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ panelde ve widget'ta gösterilsin"
+          }
+        }
+      }
+    },
+    "Sign Out": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış Yap"
+          }
+        }
+      }
+    },
+    "Sign in with xAI…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "xAI ile Giriş Yap…"
+          }
+        }
+      }
+    },
+    "Sign in with your xAI account in the browser. Alternatively, uses ~/.grok/auth.json from `grok login` or a pasted token.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcıda xAI hesabınızla giriş yapın. Alternatif olarak `grok login` ile oluşan ~/.grok/auth.json ya da yapıştırılan token kullanılır."
+          }
+        }
+      }
+    },
+    "Sign-in failed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş başarısız"
+          }
+        }
+      }
+    },
+    "Sign-in response didn't match. Try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yanıtı eşleşmedi. Tekrar deneyin."
+          }
+        }
+      }
+    },
+    "Sign-in was cancelled.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş iptal edildi."
+          }
+        }
+      }
+    },
+    "Signed in to Grok": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grok'a giriş yapıldı"
+          }
+        }
+      }
+    },
+    "Signed in to xAI%@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "xAI hesabına giriş yapıldı%@"
           }
         }
       }
@@ -1349,6 +1459,16 @@
         }
       }
     },
+    "Waiting for browser…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcı bekleniyor…"
+          }
+        }
+      }
+    },
     "Weekly": {
       "localizations": {
         "tr": {
@@ -1375,6 +1495,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yıllık"
+          }
+        }
+      }
+    },
+    "You can close this tab and return to Usage Tracker.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sekmeyi kapatıp Usage Tracker'a dönebilirsiniz."
+          }
+        }
+      }
+    },
+    "Your xAI sign-in expired. Sign in again in Settings.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "xAI girişinizin süresi doldu. Ayarlar'dan tekrar giriş yapın."
           }
         }
       }
@@ -1485,6 +1625,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "kullanıldı"
+          }
+        }
+      }
+    },
+    "xAI denied sign-in: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "xAI girişi reddetti: %@"
           }
         }
       }
