@@ -16,11 +16,20 @@ struct ClaudeProvider: UsageProvider {
     }
 
     func fetch() async throws -> ToolUsage {
-        guard let creds = Self.loadCredentials() else {
+        guard var creds = Self.loadCredentials() else {
             throw ProviderError(String(localized: "No Claude Code sign-in found. Sign in with `claude` in Terminal."))
         }
-        if let exp = creds.expiresAt, exp < .now {
-            throw ProviderError(String(localized: "Claude token expired. Open Claude Code once and it will refresh it."))
+        if let exp = creds.expiresAt, exp.addingTimeInterval(-60) < .now {
+            // Claude Code owns the refresh chain (refresh tokens rotate), so let the CLI refresh
+            // it: `claude auth status` renews an expired token and writes it back to the Keychain.
+            // Same delegated-refresh idea as CodexBar's ClaudeOAuthDelegatedRefreshCoordinator.
+            if let cli = Self.claudeBinary() {
+                _ = Shell.run(cli, ["auth", "status", "--json"], timeout: 20)
+                if let fresh = Self.loadCredentials() { creds = fresh }
+            }
+            if let exp = creds.expiresAt, exp < .now {
+                throw ProviderError(String(localized: "Claude token expired. Open Claude Code once and it will refresh it."))
+            }
         }
 
         var json: [String: Any]
@@ -74,6 +83,16 @@ struct ClaudeProvider: UsageProvider {
             accessToken: token,
             expiresAt: oauth.double("expiresAt").map { Date(timeIntervalSince1970: $0 / 1000) },
             plan: plan.map(Self.prettyPlan))
+    }
+
+    /// The `claude` CLI, if installed (the app doesn't inherit a login shell PATH).
+    static func claudeBinary() -> String? {
+        let env = ProcessInfo.processInfo.environment
+        var candidates = (env["PATH"] ?? "").split(separator: ":").map { "\($0)/claude" }
+        candidates += ["/opt/homebrew/bin/claude", "/usr/local/bin/claude",
+                       Home.file(".local/bin/claude").path, Home.file(".claude/local/claude").path,
+                       Home.file(".npm-global/bin/claude").path]
+        return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     static func prettyPlan(_ raw: String) -> String {

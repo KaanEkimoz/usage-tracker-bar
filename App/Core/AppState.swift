@@ -124,6 +124,14 @@ final class AppState {
         if u?.credits != nil, u?.credits?.total == nil, let total = sub.manualCreditsTotal, total > 0 {
             u?.credits?.total = total
         }
+        // A window whose reset time has passed has started over; don't show its old number
+        // while the next fetch is pending or failing.
+        if let windows = u?.windows {
+            u?.windows = windows.map { w in
+                guard let reset = w.resetsAt, reset < .now else { return w }
+                return UsageWindow(label: w.label, usedPercent: 0, resetsAt: nil)
+            }
+        }
         return u
     }
 
