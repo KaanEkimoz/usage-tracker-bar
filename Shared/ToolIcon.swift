@@ -3,7 +3,7 @@ import SwiftUI
 /// App-icon style tile for a tool: brand-colored rounded square with the brand mark,
 /// the way System Settings shows its panes. Recognizable even at small sizes.
 /// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png;
-/// Meshy from the logo SVG on docs.meshy.ai; Google Flow from its full-color favicon (gstatic).
+/// Meshy from its official GitHub avatar (github.com/meshy-dev); Google Flow from its favicon (gstatic).
 struct ToolTile: View {
     let tool: ToolID
     var size: CGFloat = 24
@@ -16,7 +16,8 @@ struct ToolTile: View {
                 Image("ProviderIcon-\(tool.rawValue)")
                     .resizable()
                     .interpolation(.high)
-                    .aspectRatio(contentMode: .fill)
+                    .aspectRatio(contentMode: tool == .flow ? .fill : .fit)
+                    .padding(size * tool.fullColorInset)
                     .clipShape(shape)
             } else if tool.hasBrandMark {
                 Image("ProviderIcon-\(tool.rawValue)")
@@ -61,7 +62,9 @@ extension ToolID {
     /// Whether a brand mark ships in Brand.xcassets for this tool.
     var hasBrandMark: Bool { true }
     /// Icons that are already a finished app icon (own background and colors).
-    var isFullColorIcon: Bool { self == .flow }
+    var isFullColorIcon: Bool { self == .flow || self == .meshy }
+    /// Padding for full-color icons that aren't full-bleed app icons.
+    var fullColorInset: CGFloat { self == .meshy ? -0.04 : 0 }
 
     private static let claudeOrange = Color(red: 0.851, green: 0.467, blue: 0.341) // #D97757
     private static let higgsLime = Color(red: 0.849, green: 0.980, blue: 0.103)
@@ -90,7 +93,7 @@ extension ToolID {
         switch self {
         case .gemini: AnyShapeStyle(Self.geminiGradient)
         case .antigravity: AnyShapeStyle(Self.antigravityGradient)
-        case .higgsfield, .meshy: AnyShapeStyle(Color.black)
+        case .higgsfield: AnyShapeStyle(Color.black)
         default: AnyShapeStyle(Color.white)
         }
     }
