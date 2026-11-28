@@ -2,7 +2,7 @@ import Foundation
 
 /// The AI tools this app tracks.
 enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
-    case claude, codex, gemini, antigravity, grok, elevenlabs, higgsfield, meshy, flow
+    case claude, codex, copilot, gemini, antigravity, grok, elevenlabs, higgsfield, meshy, flow
 
     var id: String { rawValue }
 
@@ -10,6 +10,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         switch self {
         case .claude: "Claude"
         case .codex: "ChatGPT / Codex"
+        case .copilot: "GitHub Copilot"
         case .gemini: "Gemini"
         case .antigravity: "Antigravity"
         case .grok: "Grok"
@@ -23,6 +24,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
     var shortName: String {
         switch self {
         case .codex: "Codex"
+        case .copilot: "Copilot"
         case .flow: "Flow"
         default: displayName
         }
@@ -33,6 +35,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         switch self {
         case .claude: "sparkle"
         case .codex: "chevron.left.forwardslash.chevron.right"
+        case .copilot: "person.crop.circle"
         case .gemini: "diamond"
         case .antigravity: "arrow.up.circle"
         case .grok: "bolt"
@@ -50,6 +53,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         switch self {
         case .claude: URL(string: "https://claude.ai/settings/usage")
         case .codex: URL(string: "https://chatgpt.com/codex/settings/usage")
+        case .copilot: URL(string: "https://github.com/settings/copilot")
         case .gemini: URL(string: "https://one.google.com/settings")
         case .antigravity: URL(string: "https://antigravity.google")
         case .grok: URL(string: "https://grok.com")

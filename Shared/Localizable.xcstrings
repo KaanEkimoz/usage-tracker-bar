@@ -301,12 +301,32 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
+          }
+        }
+      }
+    },
     "Characters": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Karakter"
+          }
+        }
+      }
+    },
+    "Chat": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbet"
           }
         }
       }
@@ -361,6 +381,16 @@
         }
       }
     },
+    "Completions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlamalar"
+          }
+        }
+      }
+    },
     "Connect": {
       "localizations": {
         "tr": {
@@ -387,6 +417,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlı · %@ güncellendi"
+          }
+        }
+      }
+    },
+    "Copilot reports no metered quota for this plan": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot bu plan için ölçülen bir kota bildirmiyor"
+          }
+        }
+      }
+    },
+    "Copilot subscription ended": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot aboneliği sona erdi"
           }
         }
       }
@@ -541,6 +591,16 @@
         }
       }
     },
+    "Enter this code on GitHub. It's copied to the clipboard.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kodu GitHub'da gir. Panoya kopyalandı."
+          }
+        }
+      }
+    },
     "Exchange rate": {
       "localizations": {
         "tr": {
@@ -587,6 +647,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genel"
+          }
+        }
+      }
+    },
+    "GitHub didn't return a sign-in code.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub giriş kodu döndürmedi."
+          }
+        }
+      }
+    },
+    "GitHub didn't return a token.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub token döndürmedi."
           }
         }
       }
@@ -821,6 +901,16 @@
         }
       }
     },
+    "No GitHub sign-in. Sign in with GitHub in Settings, or run `gh auth login`.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub girişi yok. Ayarlar'da GitHub ile giriş yap ya da `gh auth login` çalıştır."
+          }
+        }
+      }
+    },
     "No Grok sign-in. Run `grok login` or paste a token in Settings.": {
       "localizations": {
         "tr": {
@@ -921,6 +1011,16 @@
         }
       }
     },
+    "Open GitHub": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub'ı Aç"
+          }
+        }
+      }
+    },
     "Open Usage Tracker": {
       "localizations": {
         "tr": {
@@ -967,6 +1067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planlar"
+          }
+        }
+      }
+    },
+    "Premium": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
           }
         }
       }
@@ -1057,6 +1167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code'un Keychain'deki oturumu okunur (5 saatlik ve haftalık limit)."
+          }
+        }
+      }
+    },
+    "Reads your monthly Copilot quota from GitHub. Uses the GitHub CLI sign-in (`gh auth login`) automatically, or sign in with GitHub here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık Copilot kotanı GitHub'dan okur. GitHub CLI girişini (`gh auth login`) kendiliğinden kullanır ya da buradan GitHub ile giriş yapabilirsin."
           }
         }
       }
@@ -1219,6 +1339,26 @@
         }
       }
     },
+    "Sign in with GitHub…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub ile Giriş Yap…"
+          }
+        }
+      }
+    },
+    "Sign in with another account…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka hesapla giriş yap…"
+          }
+        }
+      }
+    },
     "Sign in with xAI…": {
       "localizations": {
         "tr": {
@@ -1265,6 +1405,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giriş iptal edildi."
+          }
+        }
+      }
+    },
+    "Signed in to GitHub": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub'a giriş yapıldı"
           }
         }
       }
@@ -1325,6 +1475,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "API anahtarında user_read izni yok."
+          }
+        }
+      }
+    },
+    "The code expired. Try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodun süresi doldu. Tekrar dene."
+          }
+        }
+      }
+    },
+    "This GitHub account has no Copilot subscription.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu GitHub hesabında Copilot aboneliği yok."
           }
         }
       }
@@ -1455,6 +1625,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "`grok login` ile oluşan ~/.grok/auth.json ya da buraya yapıştırılan token kullanılır."
+          }
+        }
+      }
+    },
+    "Using your GitHub CLI sign-in": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub CLI girişin kullanılıyor"
           }
         }
       }

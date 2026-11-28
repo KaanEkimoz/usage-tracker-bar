@@ -3,7 +3,7 @@ import SwiftUI
 /// App-icon style tile for a tool: brand-colored rounded square with the brand mark,
 /// the way System Settings shows its panes. Recognizable even at small sizes.
 /// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png;
-/// Meshy from its official GitHub avatar (github.com/meshy-dev); Google Flow from its favicon (gstatic).
+/// Copilot: Primer Octicons copilot-24 (MIT); Meshy from its official GitHub avatar (github.com/meshy-dev); Google Flow from its favicon (gstatic).
 struct ToolTile: View {
     let tool: ToolID
     var size: CGFloat = 24
@@ -85,7 +85,7 @@ extension ToolID {
         case .claude: AnyShapeStyle(Self.claudeOrange)
         case .higgsfield: AnyShapeStyle(Self.higgsLime)
         case .gemini, .antigravity, .meshy: AnyShapeStyle(Color.white)
-        case .codex, .grok, .elevenlabs, .flow: AnyShapeStyle(Color.black)
+        case .codex, .copilot, .grok, .elevenlabs, .flow: AnyShapeStyle(Color.black)
         }
     }
 

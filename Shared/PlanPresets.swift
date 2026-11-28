@@ -54,6 +54,16 @@ enum PlanPresets {
                 .init(name: "Pro 200", price: 9999.99, currency: .TRY, note: appStoreTR),
                 .init(name: "Pro 500", price: 26499, currency: .TRY, note: appStoreTR),
             ],
+            // github.com/features/copilot/plans — monthly AI credits (1 credit = $0.01) come with the plan.
+            .copilot: [
+                .init(name: "Free", price: 0, currency: .USD),
+                .init(name: "Student", price: 0, currency: .USD),
+                .init(name: "Pro", price: 10, currency: .USD),
+                .init(name: "Pro+", price: 39, currency: .USD),
+                .init(name: "Max", price: 100, currency: .USD),
+                .init(name: "Business", price: 19, currency: .USD),
+                .init(name: "Enterprise", price: 39, currency: .USD),
+            ],
             // one.google.com/about/google-ai-plans; TR prices from Turkish press (Aug/Nov 2026).
             .gemini: [
                 .init(name: "Google AI Plus", price: 7.99, currency: .USD),

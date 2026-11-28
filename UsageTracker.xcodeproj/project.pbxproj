@@ -28,6 +28,7 @@
 		9282EB962513A9EB21628361 /* MeshyProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 134EB9019C9BCFE160B7AC44 /* MeshyProvider.swift */; };
 		9DFFAACA461E86E37DBC5EB2 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 95DF029ED1784257B0DCC3CA /* Localizable.xcstrings */; };
 		A462D9B2D71DAD5DE5475444 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1D02AFC4CE23CEBA7015F0 /* WidgetViews.swift */; };
+		AB39C78719BE076094BEDFD1 /* CopilotProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E47D7E31C3FDB48E7E6D1E71 /* CopilotProvider.swift */; };
 		ACF05DCDB816094F27BA98C0 /* ToolIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880CA32A611683DCD29953E7 /* ToolIcon.swift */; };
 		B1B7CB59BB42BE4BCA47CE1A /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA6EFB7BC48340A0D7A7D9B5 /* SettingsView.swift */; };
 		B3244A2FAE9330803901580D /* ProviderSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DBE767086C032D82ED5BCDF /* ProviderSupport.swift */; };
@@ -106,6 +107,7 @@
 		E0070BC941A8AB46B6DC7F47 /* MenuPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuPanel.swift; sourceTree = "<group>"; };
 		E26314AD9435EA4E23DAD48E /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		E385E8E59B918057F0AAD113 /* UsageTrackerWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = UsageTrackerWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E47D7E31C3FDB48E7E6D1E71 /* CopilotProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopilotProvider.swift; sourceTree = "<group>"; };
 		EB886D6663BA0C20F3520B80 /* PlanPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanPresets.swift; sourceTree = "<group>"; };
 		ED5E8F1DA6382666000C59CA /* CodexProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexProvider.swift; sourceTree = "<group>"; };
 		F93D3C598BF818CFB5517D5E /* UsageTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageTrackerApp.swift; sourceTree = "<group>"; };
@@ -220,6 +222,7 @@
 				5ED3D6D5E5EE4165DF5F5A46 /* AntigravityProvider.swift */,
 				2E27F62A6CC31376777A1DFC /* ClaudeProvider.swift */,
 				ED5E8F1DA6382666000C59CA /* CodexProvider.swift */,
+				E47D7E31C3FDB48E7E6D1E71 /* CopilotProvider.swift */,
 				94117DA5783E32837D1BB87B /* ElevenLabsProvider.swift */,
 				1736A064DAF12D801C8307BD /* GeminiProvider.swift */,
 				73B8CF047D5D9948B24A5F15 /* GrokProvider.swift */,
@@ -343,6 +346,7 @@
 				44ED7606CF1053A7C2A8C437 /* AppState.swift in Sources */,
 				32FA3DFD2BCBDB9FE2DCC6A9 /* ClaudeProvider.swift in Sources */,
 				ED4F4137BB88C9ECEB5006B8 /* CodexProvider.swift in Sources */,
+				AB39C78719BE076094BEDFD1 /* CopilotProvider.swift in Sources */,
 				5C7A9D353D66A4B2CD669D7D /* ElevenLabsProvider.swift in Sources */,
 				06570FA3458F93673EEDA28E /* ExchangeRate.swift in Sources */,
 				1DE0B624033895A83FE9BAA5 /* Formatting.swift in Sources */,

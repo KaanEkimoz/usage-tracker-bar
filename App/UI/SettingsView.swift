@@ -78,6 +78,11 @@ struct ToolSettings: View {
     @State private var xaiSignedIn = XAIOAuth.isSignedIn
     @State private var xaiBusy = false
     @State private var xaiError: String?
+    @State private var ghSignedIn = GitHubDeviceFlow.isSignedIn
+    @State private var ghCode: GitHubDeviceFlow.DeviceCode?
+    @State private var ghError: String?
+    @State private var ghTask: Task<Void, Never>?
+    @State private var ghCLI = false
 
     private func bind<T>(_ keyPath: WritableKeyPath<Subscription, T>) -> Binding<T> {
         Binding(get: { state.binding(tool)[keyPath: keyPath] },
@@ -239,8 +244,73 @@ struct ToolSettings: View {
                 secretField(account: SecretStore.grokToken, title: "Token (optional)",
                             prompt: Text("Bearer token, if ~/.grok/auth.json is missing"))
             }
+        case .copilot:
+            githubSignIn
         default:
             EmptyView()
+        }
+    }
+
+    /// "Sign in with GitHub": device flow. Optional when the GitHub CLI is signed in.
+    @ViewBuilder private var githubSignIn: some View {
+        if ghSignedIn {
+            HStack {
+                Label("Signed in to GitHub", systemImage: "person.crop.circle.badge.checkmark")
+                Spacer()
+                Button("Sign Out") {
+                    GitHubDeviceFlow.signOut()
+                    ghSignedIn = false
+                    Task { await state.refresh(tool); state.publish() }
+                }
+            }
+        } else if let code = ghCode {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Enter this code on GitHub. It's copied to the clipboard.")
+                    .font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Text(verbatim: code.userCode)
+                        .font(.system(.title3, design: .monospaced).weight(.semibold))
+                        .textSelection(.enabled)
+                    ProgressView().controlSize(.small)
+                    Spacer()
+                    Button("Open GitHub") { NSWorkspace.shared.open(code.verificationURL) }
+                    Button("Cancel") { ghTask?.cancel(); ghTask = nil; ghCode = nil }
+                }
+            }
+        } else {
+            if ghCLI {
+                Label("Using your GitHub CLI sign-in", systemImage: "terminal")
+            }
+            HStack {
+                Button(ghCLI ? "Sign in with another account…" : "Sign in with GitHub…") {
+                    ghError = nil
+                    ghTask = Task {
+                        do {
+                            let code = try await GitHubDeviceFlow.requestCode()
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(code.userCode, forType: .string)
+                            ghCode = code
+                            NSWorkspace.shared.open(code.verificationURL)
+                            try await GitHubDeviceFlow.waitForToken(code)
+                            ghSignedIn = true
+                            NSApp.activate(ignoringOtherApps: true)
+                            await state.refresh(tool)
+                            state.publish()
+                        } catch is CancellationError {
+                        } catch {
+                            ghError = error.localizedDescription
+                        }
+                        ghCode = nil
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(ghCLI ? Color.gray : Color.accentColor)
+                Spacer()
+            }
+            .task { ghCLI = CopilotProvider.ghToken() != nil }
+            if let ghError {
+                Text(verbatim: ghError).font(.caption).foregroundStyle(.orange)
+            }
         }
     }
 
@@ -345,6 +415,7 @@ struct ToolSettings: View {
         case .gemini: String(localized: "Uses the Gemini CLI sign-in (~/.gemini/oauth_creds.json). Google may no longer report this quota for personal accounts; switch to Manual if so.")
         case .antigravity: String(localized: "Reads model quotas from Antigravity's local language server while the app is open.")
         case .grok: String(localized: "Sign in with your xAI account in the browser. Alternatively, uses ~/.grok/auth.json from `grok login` or a pasted token.")
+        case .copilot: String(localized: "Reads your monthly Copilot quota from GitHub. Uses the GitHub CLI sign-in (`gh auth login`) automatically, or sign in with GitHub here.")
         case .elevenlabs: String(localized: "Reads character credits with your ElevenLabs API key. The key is stored in the Keychain.")
         case .higgsfield, .flow: ""
         case .meshy: String(localized: "Reads remaining credits with your Meshy API key. The key is stored in the Keychain. Enter your monthly credits to see a percentage.")

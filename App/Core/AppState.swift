@@ -38,7 +38,7 @@ final class AppState {
     }
 
     static let providers: [ToolID: any UsageProvider] = [
-        .claude: ClaudeProvider(), .codex: CodexProvider(), .gemini: GeminiProvider(),
+        .claude: ClaudeProvider(), .codex: CodexProvider(), .copilot: CopilotProvider(), .gemini: GeminiProvider(),
         .antigravity: AntigravityProvider(), .grok: GrokProvider(), .elevenlabs: ElevenLabsProvider(),
         .meshy: MeshyProvider(),
     ]

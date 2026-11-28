@@ -43,8 +43,8 @@ enum SnapshotRenderer {
                            scheme: scheme, to: dir.appendingPathComponent("widget-\(tag)-\(label)-\(name).png"))
                 }
             }
-            render(ToolSettings(tool: .flow).environment(state).frame(width: 520, height: 560),
-                   scheme: scheme, to: dir.appendingPathComponent("settings-flow-\(name).png"))
+            render(ToolSettings(tool: .copilot).environment(state).frame(width: 520, height: 560),
+                   scheme: scheme, to: dir.appendingPathComponent("settings-copilot-\(name).png"))
             render(ToolSettings(tool: .claude).environment(state).frame(width: 520, height: 640),
                    scheme: scheme, to: dir.appendingPathComponent("settings-\(name).png"))
         }
