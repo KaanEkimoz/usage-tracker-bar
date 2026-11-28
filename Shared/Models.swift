@@ -2,7 +2,7 @@ import Foundation
 
 /// The AI tools this app tracks.
 enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
-    case claude, codex, gemini, antigravity, grok, elevenlabs, higgsfield, meshy
+    case claude, codex, gemini, antigravity, grok, elevenlabs, higgsfield, meshy, flow
 
     var id: String { rawValue }
 
@@ -16,12 +16,14 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         case .elevenlabs: "ElevenLabs"
         case .higgsfield: "Higgsfield"
         case .meshy: "Meshy"
+        case .flow: "Google Flow"
         }
     }
 
     var shortName: String {
         switch self {
         case .codex: "Codex"
+        case .flow: "Flow"
         default: displayName
         }
     }
@@ -37,11 +39,12 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         case .elevenlabs: "waveform"
         case .higgsfield: "film"
         case .meshy: "cube.fill"
+        case .flow: "video"
         }
     }
 
     /// Whether usage can be fetched automatically.
-    var supportsAutoFetch: Bool { self != .higgsfield }
+    var supportsAutoFetch: Bool { self != .higgsfield && self != .flow }
 
     var subscriptionURL: URL? {
         switch self {
@@ -53,6 +56,7 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
         case .elevenlabs: URL(string: "https://elevenlabs.io/app/subscription")
         case .higgsfield: URL(string: "https://higgsfield.ai")
         case .meshy: URL(string: "https://www.meshy.ai/settings/subscription")
+        case .flow: URL(string: "https://flow.google.com")
         }
     }
 }

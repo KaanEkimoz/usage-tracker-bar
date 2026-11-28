@@ -3,7 +3,7 @@ import SwiftUI
 /// App-icon style tile for a tool: brand-colored rounded square with the brand mark,
 /// the way System Settings shows its panes. Recognizable even at small sizes.
 /// Marks: CodexBar's ProviderIcon SVGs; ElevenLabs drawn here; Higgsfield from higgsfield.ai/icon.png;
-/// Meshy from the logo SVG on docs.meshy.ai.
+/// Meshy from the logo SVG on docs.meshy.ai; Google Flow from its full-color favicon (gstatic).
 struct ToolTile: View {
     let tool: ToolID
     var size: CGFloat = 24
@@ -12,7 +12,13 @@ struct ToolTile: View {
         let shape = RoundedRectangle(cornerRadius: size * 0.235, style: .continuous)
         ZStack {
             shape.fill(tool.tileBackground)
-            if tool.hasBrandMark {
+            if tool.isFullColorIcon {
+                Image("ProviderIcon-\(tool.rawValue)")
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+                    .clipShape(shape)
+            } else if tool.hasBrandMark {
                 Image("ProviderIcon-\(tool.rawValue)")
                     .renderingMode(.template)
                     .resizable()
@@ -40,10 +46,11 @@ struct ToolIcon: View {
 
     var body: some View {
         Image("ProviderIcon-\(tool.rawValue)")
-            .renderingMode(.template)
+            .renderingMode(tool.isFullColorIcon ? .original : .template)
             .resizable()
             .interpolation(.high)
             .aspectRatio(contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: tool.isFullColorIcon ? size * 0.235 : 0, style: .continuous))
             .foregroundStyle(tool.markStyle)
             .frame(width: size, height: size)
             .accessibilityHidden(true)
@@ -53,6 +60,8 @@ struct ToolIcon: View {
 extension ToolID {
     /// Whether a brand mark ships in Brand.xcassets for this tool.
     var hasBrandMark: Bool { true }
+    /// Icons that are already a finished app icon (own background and colors).
+    var isFullColorIcon: Bool { self == .flow }
 
     private static let claudeOrange = Color(red: 0.851, green: 0.467, blue: 0.341) // #D97757
     private static let higgsLime = Color(red: 0.849, green: 0.980, blue: 0.103)
@@ -73,7 +82,7 @@ extension ToolID {
         case .claude: AnyShapeStyle(Self.claudeOrange)
         case .higgsfield: AnyShapeStyle(Self.higgsLime)
         case .gemini, .antigravity, .meshy: AnyShapeStyle(Color.white)
-        case .codex, .grok, .elevenlabs: AnyShapeStyle(Color.black)
+        case .codex, .grok, .elevenlabs, .flow: AnyShapeStyle(Color.black)
         }
     }
 

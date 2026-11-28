@@ -346,7 +346,7 @@ struct ToolSettings: View {
         case .antigravity: String(localized: "Reads model quotas from Antigravity's local language server while the app is open.")
         case .grok: String(localized: "Sign in with your xAI account in the browser. Alternatively, uses ~/.grok/auth.json from `grok login` or a pasted token.")
         case .elevenlabs: String(localized: "Reads character credits with your ElevenLabs API key. The key is stored in the Keychain.")
-        case .higgsfield: ""
+        case .higgsfield, .flow: ""
         case .meshy: String(localized: "Reads remaining credits with your Meshy API key. The key is stored in the Keychain. Enter your monthly credits to see a percentage.")
         }
     }

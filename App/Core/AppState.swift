@@ -52,7 +52,7 @@ final class AppState {
         }
         for tool in ToolID.allCases where subs[tool] == nil {
             var sub = Subscription()
-            if tool == .higgsfield { sub.usageMode = .manual }
+            if !tool.supportsAutoFetch { sub.usageMode = .manual }
             subs[tool] = sub
         }
         subscriptions = subs

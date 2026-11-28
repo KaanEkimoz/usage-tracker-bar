@@ -93,6 +93,13 @@ enum PlanPresets {
                 .init(name: "Ultra 6000", price: 250, currency: .USD, monthlyCredits: 6000),
                 .init(name: "Ultra 9000", price: 375, currency: .USD, monthlyCredits: 9000),
             ],
+            // support.google.com/flow/answer/16526234 — Flow credits come with Google AI plans
+            // (paid under Gemini), so price is 0 to avoid counting it twice. Credits don't roll over.
+            .flow: [
+                .init(name: "Google AI Pro", price: 0, currency: .USD, monthlyCredits: 1000, note: includedWithGemini),
+                .init(name: "Google AI Ultra $100", price: 0, currency: .USD, monthlyCredits: 10_000, note: includedWithGemini),
+                .init(name: "Google AI Ultra $200", price: 0, currency: .USD, monthlyCredits: 25_000, note: includedWithGemini),
+            ],
             // meshy.ai/pricing (served in TRY for Turkey) — credits per month.
             .meshy: [
                 .init(name: "Starter", price: 440, currency: .TRY, monthlyCredits: 250),
