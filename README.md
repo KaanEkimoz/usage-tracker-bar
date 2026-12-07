@@ -1,59 +1,78 @@
-# Usage Tracker
+<div align="center">
+  <img src="docs/images/logo.png" width="112" alt="Usage Tracker logosu">
+  <h1>Usage Tracker</h1>
+  <p>AI kotalarını, abonelik maliyetlerini ve yenileme tarihlerini macOS menü çubuğundan takip et.</p>
+  <p><strong>macOS 14+</strong> · Türkçe ve İngilizce</p>
+  <p><a href="#ekran-görüntüleri">Ekran görüntüleri</a> · <a href="#desteklenen-araçlar">Desteklenen araçlar</a> · <a href="#kurulum">Kurulum</a></p>
+</div>
 
-AI aboneliklerinizi tek yerden izleyen sade bir macOS menü çubuğu uygulaması ve masaüstü widget'ı.
+## Ekran görüntüleri
 
-- **Menü çubuğu paneli:** En üstte aylık toplam maliyet (₺). Her araç için bir kart: kalan kullanım, limitin sıfırlanmasına kalan süre, plan, ücret ve yenileme tarihi.
-- **Masaüstü widget'ı:** Küçük, orta ve büyük boyutlarda aynı özet.
-- **Yenileme hatırlatıcıları:** Yenilemeden N gün önce saat 10:00'da bildirim gelir.
-- **Kur:** USD→TRY kuru TCMB'nin günlük kurundan alınır, elle de girilebilir.
-- **Menü çubuğu:** Sol tık paneli açar; sağ tık Ayarlar, Yenile ve Çıkış menüsünü gösterir.
-- **Dil:** İngilizce ve Türkçe. macOS dilini izler; tarih, saat ve yüzde biçimleri de sistem ayarlarına uyar.
+<div align="center">
+  <img src="docs/images/panel-light.png" width="330" alt="Açık temada aylık maliyet, kullanım kotaları, sıfırlanma saatleri ve yenileme tarihleri">
+  <img src="docs/images/panel-dark.png" width="330" alt="Koyu temada aylık maliyet, kullanım kotaları, sıfırlanma saatleri ve yenileme tarihleri">
+</div>
 
-[CodexBar](https://github.com/steipete/CodexBar) (MIT) temel alınmıştır. Sağlayıcıların veri çekme mantığı CodexBar'ın kodundan sadeleştirilerek taşındı.
+<p align="center"><em>Menü çubuğu paneli, açık ve koyu tema</em></p>
+
+<div align="center">
+  <img src="docs/images/widget.png" width="420" alt="Masaüstü widget’ında aylık toplam, kullanım halkaları ve sıradaki yenileme">
+</div>
+
+<p align="center"><em>Orta boy masaüstü widget’ı</em></p>
+
+<div align="center">
+  <img src="docs/images/settings.png" width="680" alt="Ayarlar ekranında araç listesi, abonelik planı, ücret, yenileme tarihi ve kullanım kaynağı">
+</div>
+
+<p align="center"><em>Abonelik ayarları · Tüm görüntüler örnek verilerle oluşturuldu.</em></p>
+
+## Özellikler
+
+- **Kotalar ve sıfırlanma saatleri.** Panel kullanım yüzdesini, limitin ne zaman sıfırlanacağını ve kredili araçlarda kalan bakiyeyi gösterir. Desteklenen araçlar otomatik yenilenir. Ayarlar’dan elle giriş de yapılabilir.
+- **Aylık toplam TL.** TL ve USD abonelikleri tek toplamda gör. Yıllık planlar aylık karşılıklarıyla hesaba katılır. USD kuru TCMB’den alınır veya elle girilebilir.
+- **Yenileme hatırlatıcıları.** Planı, ücreti ve faturalama tarihini kaydet. Yenilemeden kaç gün önce bildirim alacağını Genel ayarlarından seç.
+- **Masaüstü widget’ı.** Küçük, orta ve büyük boylarda aylık toplamı, kullanım durumunu ve sıradaki yenilemeyi gör.
+- **Sağ tık kısayolları.** Bir aracın ayarlarına veya takip edilen araçların hesap sayfalarına git, kotaları yenile ya da aylık toplamı panoya kopyala.
 
 ## Desteklenen araçlar
 
-| Araç | Kaynak | Gerekenler |
-|---|---|---|
-| Claude | `api.anthropic.com/api/oauth/usage` | Claude Code ile giriş yapılmış olması (Keychain: `Claude Code-credentials`) |
-| ChatGPT / Codex | `chatgpt.com/backend-api/wham/usage` | `codex login` (`~/.codex/auth.json`) |
-| Gemini | `cloudcode-pa.googleapis.com` kotası | Gemini CLI girişi. Bireysel hesaplarda Google bu kotayı vermiyorsa elle girilir |
-| Antigravity | Yerel dil sunucusu (`127.0.0.1`, Connect JSON) | Antigravity'nin açık olması |
-| Grok | `cli-chat-proxy.grok.com/v1/billing` | `grok login` ya da Ayarlar'a yapıştırılan token |
-| ElevenLabs | `api.elevenlabs.io/v1/user/subscription` | `user_read` izinli API anahtarı (Keychain'de saklanır) |
-| Higgsfield | Elle giriş | Kalan kredi ve toplam kredi |
-| Meshy | `api.meshy.ai/openapi/v1/balance` | API anahtarı (Keychain'de saklanır); aylık kredi girilirse yüzde de gösterilir |
+| Araç | Kullanım kaynağı |
+| --- | --- |
+| Claude | Claude Code oturumu |
+| ChatGPT / Codex | Codex CLI oturumu (`codex login`) |
+| GitHub Copilot | GitHub CLI oturumu (`gh auth login`) veya Ayarlar’dan GitHub ile giriş |
+| Gemini | Gemini CLI oturumu. Hesap kota verisi sunmuyorsa elle giriş |
+| Antigravity | Açık olan Antigravity uygulamasının yerel dil sunucusu |
+| Grok | Ayarlar’dan xAI ile giriş, Grok CLI oturumu veya elle eklenen token |
+| ElevenLabs | `user_read` izinli API anahtarı |
+| Higgsfield | Elle kredi girişi |
+| Meshy | API anahtarıyla kredi bakiyesi. Aylık limit girildiğinde kullanım yüzdesi |
+| Google Flow | Elle kredi girişi |
 
-Otomatik çekilebilen her araç Ayarlar'dan **Elle** moduna da alınabilir.
+Ayarlar’daki **Planlar** menüsü planı, fiyatı ve varsa kredi limitini doldurur. Ödediğin tutarı sonradan düzenleyebilirsin. Liste fiyatlarının tarih ve kaynakları [plan tanımlarında](Shared/PlanPresets.swift) yer alır.
 
-Ayarlar'daki **Planlar** menüsü, her araç için güncel liste fiyatlarını (Kasım 2026) tek tıkla doldurur; kredili araçlarda aylık kredi de dolar. Fiyatlar ve kaynakları `Shared/PlanPresets.swift` içinde. Türkiye TL fiyatları App Store / Google Play fiyatlarıdır (Meshy hariç, o resmi TL fiyatıdır); Grok fiyatları resmi sayfadan doğrulanamadı.
+## Kurulum
 
-## Derleme
-
-Gerekenler: Xcode 26+ ve [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+Derlemek için Xcode 26+ ve [XcodeGen](https://github.com/yonaskolb/XcodeGen) gerekir.
 
 ```bash
+brew install xcodegen
 xcodegen generate
-xcodebuild -project UsageTracker.xcodeproj -scheme UsageTracker -configuration Release -derivedDataPath build -allowProvisioningUpdates build
-cp -R build/Build/Products/Release/UsageTracker.app /Applications/
-open /Applications/UsageTracker.app
+xcodebuild -project UsageTracker.xcodeproj -scheme UsageTracker \
+  -configuration Release -derivedDataPath build -allowProvisioningUpdates build
+open build/Build/Products/Release
 ```
 
-Widget ile uygulama aynı App Group'u (`<TEAM_ID>.com.kaanekimoz.usagetracker`) paylaşır. Başka bir geliştirici hesabıyla derlerken `project.yml` içindeki `DEVELOPMENT_TEAM` ile `Shared/SharedStore.swift` içindeki `groupID` değerini değiştirin.
+1. Finder’da açılan klasörden Usage Tracker uygulamasını **Uygulamalar** klasörüne taşı ve aç.
+2. Menü çubuğundaki simgeye tıkla. **Ayarlar**’dan takip edeceğin araçları ve abonelik bilgilerini gir.
+3. Mac’e giriş yaptığında uygulamanın otomatik açılması için **Ayarlar → Genel** bölümündeki oturum açma seçeneğini etkinleştir.
+4. Widget için masaüstüne sağ tıkla, **Widget’ları Düzenle**’yi seç ve **AI Abonelikleri**’ni ara.
 
-Widget'ı eklemek için masaüstüne sağ tıklayın, **Widget'ları Düzenle**'yi seçin ve "AI Abonelikleri"ni arayın.
+Kendi Apple geliştirici hesabınla derlerken [proje ayarlarındaki](project.yml) `DEVELOPMENT_TEAM` değerini ve [ortak depodaki](Shared/SharedStore.swift) App Group tanımını hesabına göre güncelle. Uygulama ile widget aynı App Group’u kullanır.
 
-## Yapı
+## Gizlilik ve lisans
 
-```
-App/        Menü çubuğu uygulaması (SwiftUI MenuBarExtra)
-  Core/       Durum, kur, bildirimler
-  Providers/  Araç başına kullanım verisi çekiciler (CodexBar'dan taşındı)
-  UI/         Panel ve ayarlar
-Widget/     WidgetKit uzantısı
-Shared/     Uygulama ve widget'ın ortak modelleri ve App Group deposu
-```
+Abonelik bilgileri Mac’inde saklanır. Ayarlar’dan eklenen API anahtarları ve token’lar macOS Anahtar Zinciri’ne kaydedilir. Otomatik takip için ilgili sağlayıcılara, döviz kuru için TCMB’ye bağlanılır.
 
-## Gizlilik
-
-Tüm veriler bilgisayarınızda kalır. Uygulama yalnızca araçların kendi API'lerine ve kur kaynağına bağlanır. Codex ve Gemini token'ları yenilendiğinde, CLI'ların çalışmaya devam etmesi için yeni token'lar kendi dosyalarına geri yazılır.
+Usage Tracker, [CodexBar](https://github.com/steipete/CodexBar) temel alınarak geliştirildi. Proje [MIT lisansıyla](LICENSE) dağıtılır.
