@@ -2,28 +2,42 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Menu bar item. Left click toggles the usage panel; right click (or ⌃-click) shows
-/// a small menu with Settings and Quit — the standard macOS menu bar extra behavior,
-/// which SwiftUI's MenuBarExtra can't do.
+/// Left click toggles the usage panel. Right click (or ⌃-click) opens its shortcut menu.
 @MainActor
 final class StatusItemController: NSObject, NSPopoverDelegate {
     private let state: AppState
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
-    private lazy var contextMenu: NSMenu = {
+
+    private func makeContextMenu() -> NSMenu {
         let menu = NSMenu()
-        let settings = NSMenuItem(title: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
-        settings.target = self
-        menu.addItem(settings)
-        let refresh = NSMenuItem(title: String(localized: "Refresh"), action: #selector(refreshAll), keyEquivalent: "r")
-        refresh.target = self
-        menu.addItem(refresh)
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",").target = self
+        menu.addItem(toolMenuItem(
+            title: String(localized: "Tool Settings"), tools: state.toolOrder, action: #selector(openToolSettings(_:))))
+        let accountTools = state.enabledTools.filter { $0.subscriptionURL != nil }
+        if !accountTools.isEmpty {
+            menu.addItem(toolMenuItem(
+                title: String(localized: "Account Pages"), tools: accountTools, action: #selector(openAccountPage(_:))))
+        }
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: String(localized: "Quit Usage Tracker"), action: #selector(quit), keyEquivalent: "q")
-        quit.target = self
-        menu.addItem(quit)
+        menu.addItem(withTitle: String(localized: "Refresh"), action: #selector(refreshAll), keyEquivalent: "r").target = self
+        menu.addItem(withTitle: String(localized: "Copy Monthly Total"), action: #selector(copyMonthlyTotal), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: String(localized: "Quit Usage Tracker"), action: #selector(quit), keyEquivalent: "q").target = self
         return menu
-    }()
+    }
+
+    private func toolMenuItem(title: String, tools: [ToolID], action: Selector) -> NSMenuItem {
+        let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu(title: title)
+        for tool in tools {
+            let item = submenu.addItem(withTitle: tool.displayName, action: action, keyEquivalent: "")
+            item.target = self
+            item.representedObject = tool.rawValue
+        }
+        parent.submenu = submenu
+        return parent
+    }
 
     init(state: AppState) {
         self.state = state
@@ -75,7 +89,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             popover.performClose(nil)
-            statusItem.menu = contextMenu
+            statusItem.menu = makeContextMenu()
             statusItem.button?.performClick(nil)
             statusItem.menu = nil   // keep left click for the panel
         } else {
@@ -98,6 +112,23 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     @objc private func openSettings() { SettingsWindowController.shared.show(focus: nil) }
+
+    @objc private func openToolSettings(_ item: NSMenuItem) {
+        guard let rawValue = item.representedObject as? String, let tool = ToolID(rawValue: rawValue) else { return }
+        SettingsWindowController.shared.show(focus: tool)
+    }
+
+    @objc private func openAccountPage(_ item: NSMenuItem) {
+        guard let rawValue = item.representedObject as? String, let url = ToolID(rawValue: rawValue)?.subscriptionURL else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    @objc private func copyMonthlyTotal() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(Fmt.tryAmount(state.totalMonthlyTRY), forType: .string)
+    }
+
     @objc private func refreshAll() { Task { await state.refreshAll() } }
     @objc private func quit() { NSApp.terminate(nil) }
 }

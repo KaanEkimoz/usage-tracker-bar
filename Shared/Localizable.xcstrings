@@ -231,6 +231,16 @@
         }
       }
     },
+    "Account Pages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap Sayfaları"
+          }
+        }
+      }
+    },
     "Antigravity isn't running. Its quota is read automatically when the app is open.": {
       "localizations": {
         "tr": {
@@ -437,6 +447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copilot aboneliği sona erdi"
+          }
+        }
+      }
+    },
+    "Copy Monthly Total": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık Toplamı Kopyala"
           }
         }
       }
@@ -1505,6 +1525,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Token (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "Tool Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araç Ayarları"
           }
         }
       }
