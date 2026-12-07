@@ -33,7 +33,7 @@
 - **Aylık toplam TL.** TL ve USD abonelikleri tek toplamda gör. Yıllık planlar aylık karşılıklarıyla hesaba katılır. USD kuru TCMB’den alınır veya elle girilebilir.
 - **Yenileme hatırlatıcıları.** Planı, ücreti ve faturalama tarihini kaydet. Yenilemeden kaç gün önce bildirim alacağını Genel ayarlarından seç.
 - **Masaüstü widget’ı.** Küçük, orta ve büyük boylarda aylık toplamı, kullanım durumunu ve sıradaki yenilemeyi gör.
-- **Sağ tık kısayolları.** Bir aracın ayarlarına veya takip edilen araçların hesap sayfalarına git, kotaları yenile ya da aylık toplamı panoya kopyala.
+- **Sağ tık kısayolları.** Ayarları ve takip edilen araçların hesap sayfalarını aç, girişte açılmayı yönet, güncellemeleri denetle veya sorun bildir.
 
 ## Desteklenen araçlar
 

@@ -1,4 +1,4 @@
-import ServiceManagement
+import AppKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -425,7 +425,6 @@ struct ToolSettings: View {
 
 struct GeneralSettings: View {
     @Environment(AppState.self) private var state
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
         @Bindable var state = state
@@ -444,14 +443,9 @@ struct GeneralSettings: View {
                 Button("Update rate now") { Task { await state.refreshRate(); state.publish() } }
             }
             Section("App") {
-                Toggle("Open at login", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, on in
-                        do {
-                            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                        } catch {
-                            launchAtLogin = SMAppService.mainApp.status == .enabled
-                        }
-                    }
+                Toggle("Open at login", isOn: Binding(
+                    get: { state.opensAtLogin },
+                    set: { state.setOpensAtLogin($0) }))
                 LabeledContent("Monthly total") {
                     Text(verbatim: Fmt.tryAmount(state.totalMonthlyTRY, fractionDigits: 2))
                 }
@@ -464,5 +458,9 @@ struct GeneralSettings: View {
         }
         .formStyle(.grouped)
         .navigationTitle(Text("General"))
+        .onAppear { state.refreshLoginItemStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            state.refreshLoginItemStatus()
+        }
     }
 }

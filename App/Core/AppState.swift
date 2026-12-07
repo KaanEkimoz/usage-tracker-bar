@@ -1,5 +1,7 @@
+import AppKit
 import Foundation
 import Observation
+import ServiceManagement
 import WidgetKit
 
 /// Central state: subscriptions (user input), fetched usage, FX rate.
@@ -23,6 +25,8 @@ final class AppState {
         }
     }
     var lastRefresh: Date?
+    private(set) var loginItemStatus = SMAppService.mainApp.status
+    var opensAtLogin: Bool { loginItemStatus == .enabled }
     /// Tool the Settings window should open to (set by the panel).
     var settingsFocus: ToolID?
 
@@ -136,6 +140,30 @@ final class AppState {
     }
 
     // MARK: Lifecycle
+
+    func refreshLoginItemStatus() {
+        loginItemStatus = SMAppService.mainApp.status
+    }
+
+    func setOpensAtLogin(_ enabled: Bool) {
+        let service = SMAppService.mainApp
+        defer { refreshLoginItemStatus() }
+        do {
+            if enabled {
+                if service.status == .notRegistered || service.status == .notFound {
+                    try service.register()
+                }
+                if service.status == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()
+                }
+            } else if service.status == .enabled || service.status == .requiresApproval {
+                try service.unregister()
+            }
+        } catch {
+            NSApp.activate(ignoringOtherApps: true)
+            NSAlert(error: error).runModal()
+        }
+    }
 
     func start() {
         Notifications.requestAuthorization()

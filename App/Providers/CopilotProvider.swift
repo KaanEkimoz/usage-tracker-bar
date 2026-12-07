@@ -96,8 +96,7 @@ struct CopilotProvider: UsageProvider {
 
     /// The GitHub CLI's token (`gh auth token`), if gh is installed and signed in.
     static func ghToken() -> String? {
-        let candidates = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh", Home.file(".local/bin/gh").path]
-        guard let gh = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0) }),
+        guard let gh = Shell.githubCLIPath,
               let out = Shell.run(gh, ["auth", "token", "--hostname", "github.com"]) else { return nil }
         let token = out.trimmingCharacters(in: .whitespacesAndNewlines)
         return token.isEmpty ? nil : token

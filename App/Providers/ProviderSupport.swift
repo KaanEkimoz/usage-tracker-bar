@@ -95,6 +95,11 @@ enum JWT {
 }
 
 enum Shell {
+    static var githubCLIPath: String? {
+        ["/opt/homebrew/bin/gh", "/usr/local/bin/gh", Home.file(".local/bin/gh").path]
+            .first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
     /// Runs a binary and returns stdout. Used for `security`, `ps`, `lsof`.
     static func run(_ path: String, _ args: [String], timeout: TimeInterval = 8) -> String? {
         let process = Process()

@@ -341,6 +341,16 @@
         }
       }
     },
+    "Check for Updates…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellemeleri Denetle…"
+          }
+        }
+      }
+    },
     "Choose Tools…": {
       "localizations": {
         "tr": {
@@ -447,16 +457,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copilot aboneliği sona erdi"
-          }
-        }
-      }
-    },
-    "Copy Monthly Total": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aylık Toplamı Kopyala"
           }
         }
       }
@@ -981,6 +981,16 @@
         }
       }
     },
+    "No updates have been published.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz güncelleme yayımlanmadı."
+          }
+        }
+      }
+    },
     "No value": {
       "localizations": {
         "tr": {
@@ -1037,6 +1047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "GitHub'ı Aç"
+          }
+        }
+      }
+    },
+    "Open Releases": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürümleri Aç"
           }
         }
       }
@@ -1305,6 +1325,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usage Tracker'a dönüp tekrar deneyin."
+          }
+        }
+      }
+    },
+    "Report a Problem…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorun Bildir…"
           }
         }
       }
@@ -1609,12 +1639,32 @@
         }
       }
     },
+    "Usage Tracker %@ is available.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker %@ sürümü yayımlandı."
+          }
+        }
+      }
+    },
     "Usage Tracker Settings": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Usage Tracker Ayarları"
+          }
+        }
+      }
+    },
+    "Usage Tracker is up to date.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker güncel."
           }
         }
       }
