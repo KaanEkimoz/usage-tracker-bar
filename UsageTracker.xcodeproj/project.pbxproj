@@ -34,6 +34,7 @@
 		B3244A2FAE9330803901580D /* ProviderSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DBE767086C032D82ED5BCDF /* ProviderSupport.swift */; };
 		B7218CB4B2DB83D50F541BFA /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A11DC8516368B32EB500521 /* SharedStore.swift */; };
 		B94F65DEA1196E9804E83CC2 /* GeminiProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1736A064DAF12D801C8307BD /* GeminiProvider.swift */; };
+		BD26D05FD404AF29560484B9 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 888277B3E87AAFE08D2E2F9E /* AppIcon.icon */; };
 		C1DDDD9EBE4812A8A4DA27BA /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D706EB9F37C9274905E5D70 /* Models.swift */; };
 		C5F9F768BD3E2F04A5D4DE25 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BAE2E44D9798B0914EBCDB03 /* WidgetKit.framework */; };
 		CC13C88B99D2E3CAE252474B /* UsageTrackerWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E385E8E59B918057F0AAD113 /* UsageTrackerWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -83,16 +84,17 @@
 		2E27F62A6CC31376777A1DFC /* ClaudeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeProvider.swift; sourceTree = "<group>"; };
 		3192BBFBF16420FDAC04CE6D /* UsageTracker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsageTracker.entitlements; sourceTree = "<group>"; };
 		4686DD3FF4BC263024C5FAE2 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
-		4953FB3586CE7633A2E32D6E /* UsageTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UsageTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4CA2001058019FD91B12BC0A /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
 		4E1D02AFC4CE23CEBA7015F0 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
 		50EF12E5509471E76865F2A1 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		5E2FB2C84B69CF8D104210F6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5ED3D6D5E5EE4165DF5F5A46 /* AntigravityProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityProvider.swift; sourceTree = "<group>"; };
 		6A11DC8516368B32EB500521 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+		6E6661F425E56915FE2F95C8 /* Usage Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Usage Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		73B8CF047D5D9948B24A5F15 /* GrokProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrokProvider.swift; sourceTree = "<group>"; };
 		76E1B2E73AC02ED89159D9C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		880CA32A611683DCD29953E7 /* ToolIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolIcon.swift; sourceTree = "<group>"; };
+		888277B3E87AAFE08D2E2F9E /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		932209B8149018921D73B43A /* SnapshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotRenderer.swift; sourceTree = "<group>"; };
 		94117DA5783E32837D1BB87B /* ElevenLabsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsProvider.swift; sourceTree = "<group>"; };
 		95DF029ED1784257B0DCC3CA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -129,7 +131,7 @@
 		1A9B17A60A8DE899132E6E46 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4953FB3586CE7633A2E32D6E /* UsageTracker.app */,
+				6E6661F425E56915FE2F95C8 /* Usage Tracker.app */,
 				E385E8E59B918057F0AAD113 /* UsageTrackerWidget.appex */,
 			);
 			name = Products;
@@ -148,6 +150,7 @@
 		43A10602D9C70C4DC6A1C6F3 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				888277B3E87AAFE08D2E2F9E /* AppIcon.icon */,
 				C0376368CC26B66A2E266C0C /* Assets.xcassets */,
 				76E1B2E73AC02ED89159D9C9 /* Info.plist */,
 				3192BBFBF16420FDAC04CE6D /* UsageTracker.entitlements */,
@@ -253,7 +256,7 @@
 			packageProductDependencies = (
 			);
 			productName = UsageTracker;
-			productReference = 4953FB3586CE7633A2E32D6E /* UsageTracker.app */;
+			productReference = 6E6661F425E56915FE2F95C8 /* Usage Tracker.app */;
 			productType = "com.apple.product-type.application";
 		};
 		576817A8341F801938B4E5B9 /* UsageTrackerWidget */ = {
@@ -329,6 +332,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD26D05FD404AF29560484B9 /* AppIcon.icon in Resources */,
 				65AE81F60533D22BAFE145A0 /* Assets.xcassets in Resources */,
 				EF67AAF42B07141661B87596 /* Brand.xcassets in Resources */,
 				0C3BF87048EEF80C3E622E6E /* Localizable.xcstrings in Resources */,
@@ -567,13 +571,14 @@
 				CODE_SIGN_ENTITLEMENTS = App/UsageTracker.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = NO;
+				EXECUTABLE_NAME = UsageTracker;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.kaanekimoz.usagetracker;
-				PRODUCT_NAME = UsageTracker;
+				PRODUCT_NAME = "Usage Tracker";
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -585,13 +590,14 @@
 				CODE_SIGN_ENTITLEMENTS = App/UsageTracker.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = NO;
+				EXECUTABLE_NAME = UsageTracker;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.kaanekimoz.usagetracker;
-				PRODUCT_NAME = UsageTracker;
+				PRODUCT_NAME = "Usage Tracker";
 				SDKROOT = macosx;
 			};
 			name = Debug;
