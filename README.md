@@ -55,7 +55,7 @@ Ayarlar’daki **Planlar** menüsü planı, fiyatı ve varsa kredi limitini dold
 
 ## Kurulum
 
-1. [En son DMG’yi indir](https://github.com/KaanEkimoz/usage-tracker-bar/releases/latest/download/UsageTracker.dmg). GitHub’da depoya erişimi olan hesabınla oturum açman gerekir.
+1. [En son DMG’yi indir](https://github.com/KaanEkimoz/usage-tracker-bar/releases/latest/download/UsageTracker.dmg).
 2. DMG’yi aç, Usage Tracker’ı **Uygulamalar** klasörüne sürükle ve aç. Developer ID ile imzalanmış ve Apple tarafından onaylanmış paket, Apple Silicon ve Intel Mac’ler için tek bir DMG olarak sunulur.
 3. Menü çubuğundaki simgeye tıkla. **Ayarlar**’dan takip edeceğin araçları ve abonelik bilgilerini gir.
 4. Widget için masaüstüne sağ tıkla, **Widget’ları Düzenle**’yi seç ve **AI Abonelikleri**’ni ara.
@@ -64,7 +64,7 @@ Ayarlar’daki **Planlar** menüsü planı, fiyatı ve varsa kredi limitini dold
 
 Menü çubuğu simgesine sağ tıklayıp **Güncellemeleri Denetle…** seçeneğini kullan. Yeni sürüm varsa Sparkle penceresinden indirip kurabilir ve uygulamayı yeniden açabilirsin. Sparkle, imzalı güncelleme kaynağını ve DMG’yi doğrular.
 
-Özel depoya uygulama içinden erişmek için GitHub CLI’da `gh auth login` ile depoya erişimi olan hesabı kullan. **v0.1.0** kullanıyorsan Sparkle’a geçmek için güncel DMG’yi bir kez indirip Uygulamalar klasörüne taşı.
+**v0.1.0** kullanıyorsan Sparkle’a geçmek için güncel DMG’yi bir kez indirip Uygulamalar klasörüne taşı. Sonraki sürümler uygulama içinden kurulabilir.
 
 ### Kaynaktan derleme
 
