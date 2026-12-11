@@ -8,7 +8,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let state: AppState
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
-    private var isCheckingForUpdates = false
 
     private func makeContextMenu() -> NSMenu {
         state.refreshLoginItemStatus()
@@ -139,42 +138,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     @objc private func checkForUpdates() {
-        guard !isCheckingForUpdates else { return }
-        isCheckingForUpdates = true
-        let installedVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-        Task {
-            defer { isCheckingForUpdates = false }
-            let result = await Task.detached(priority: .utility) {
-                ReleaseCheck.check(installedVersion: installedVersion)
-            }.value
-            switch result {
-            case .openReleases:
-                NSWorkspace.shared.open(ReleaseCheck.releasesURL)
-            case .noRelease:
-                showUpdateResult(String(localized: "No updates have been published."))
-            case .current(let latest):
-                showUpdateResult(
-                    String(localized: "Usage Tracker is up to date."),
-                    detail: String(localized: "Latest release on GitHub: \(latest)"),
-                    canOpenReleases: true)
-            case .available(let version):
-                showUpdateResult(String(localized: "Usage Tracker \(version) is available."), canOpenReleases: true)
-            }
-        }
-    }
-
-    private func showUpdateResult(_ title: String, detail: String = "", canOpenReleases: Bool = false) {
-        let alert = NSAlert()
-        alert.messageText = title
-        alert.informativeText = detail
-        if canOpenReleases {
-            alert.addButton(withTitle: String(localized: "Open Releases"))
-            alert.addButton(withTitle: String(localized: "Cancel"))
-        }
-        NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertFirstButtonReturn, canOpenReleases {
-            NSWorkspace.shared.open(ReleaseCheck.releasesURL)
-        }
+        AppUpdater.shared.checkForUpdates()
     }
 
     @objc private func reportProblem() {
@@ -182,46 +146,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     @objc private func quit() { NSApp.terminate(nil) }
-}
-
-/// Uses existing GitHub CLI authentication to read the private repo's release list.
-private enum ReleaseCheck {
-    private static let repo = Feedback.repository
-    static let releasesURL = URL(string: "https://github.com/\(repo)/releases")!
-
-    enum Result {
-        case openReleases, noRelease, current(String), available(String)
-    }
-
-    private struct Release: Decodable {
-        let tagName: String
-        let isLatest: Bool
-    }
-
-    static func check(installedVersion: String?) -> Result {
-        guard let gh = Shell.githubCLIPath,
-              let output = Shell.run(gh, [
-                  "release", "list", "--repo", repo, "--exclude-drafts", "--exclude-pre-releases",
-                  "--json", "tagName,isLatest",
-              ], timeout: 12),
-              let releases = try? JSONDecoder().decode([Release].self, from: Data(output.utf8))
-        else { return .openReleases }
-
-        guard let release = releases.first(where: \.isLatest) ?? releases.first else { return .noRelease }
-        guard let installed = versionParts(installedVersion), let latest = versionParts(release.tagName)
-        else { return .openReleases }
-        return installed.lexicographicallyPrecedes(latest) ? .available(release.tagName) : .current(release.tagName)
-    }
-
-    private static func versionParts(_ value: String?) -> [Int]? {
-        guard let value else { return nil }
-        let version = value.hasPrefix("v") ? value.dropFirst() : value[...]
-        let parts = version.split(separator: ".", omittingEmptySubsequences: false)
-        let numbers = parts.compactMap { Int($0) }
-        guard (1...3).contains(parts.count), numbers.count == parts.count,
-              numbers.allSatisfy({ $0 >= 0 }) else { return nil }
-        return numbers + Array(repeating: 0, count: 3 - numbers.count)
-    }
 }
 
 /// Owns the Settings window so it can be opened from AppKit (status menu) and SwiftUI alike.

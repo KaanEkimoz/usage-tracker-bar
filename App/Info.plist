@@ -26,5 +26,17 @@
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>MIT. Based on CodexBar by Peter Steinberger.</string>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/KaanEkimoz/usage-tracker-bar/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>psZ9vUd9I+Y9v3k9y+iiMrOtQMWl1Q8TEzpVm5SEqf8=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

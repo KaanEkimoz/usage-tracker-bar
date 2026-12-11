@@ -571,6 +571,26 @@
         }
       }
     },
+    "Couldn’t Check for Updates": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellemeler Denetlenemedi"
+          }
+        }
+      }
+    },
+    "Couldn’t read the private GitHub release. Check that your account has access.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel GitHub sürümü okunamadı. Hesabınızın depoya erişimi olduğunu kontrol edin."
+          }
+        }
+      }
+    },
     "Credits": {
       "localizations": {
         "tr": {
@@ -1459,6 +1479,16 @@
         }
       }
     },
+    "Sign in with GitHub CLI using gh auth login and try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub CLI’da gh auth login ile oturum açıp tekrar deneyin."
+          }
+        }
+      }
+    },
     "Sign in with GitHub…": {
       "localizations": {
         "tr": {
@@ -1629,6 +1659,16 @@
         }
       }
     },
+    "The latest GitHub release doesn’t include a Sparkle update.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son GitHub sürümü Sparkle güncellemesi içermiyor."
+          }
+        }
+      }
+    },
     "This GitHub account has no Copilot subscription.": {
       "localizations": {
         "tr": {
@@ -1655,6 +1695,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Araç Ayarları"
+          }
+        }
+      }
+    },
+    "The signed update doesn’t match the GitHub release.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İmzalı güncelleme GitHub sürümüyle eşleşmiyor."
           }
         }
       }

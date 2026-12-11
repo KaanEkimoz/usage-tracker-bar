@@ -9,13 +9,17 @@ settings:
   base:
     DEVELOPMENT_TEAM: 36XQ3B775S
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "0.1.1"
+    CURRENT_PROJECT_VERSION: "3"
     SWIFT_VERSION: "5.10"
     ENABLE_HARDENED_RUNTIME: YES
     DEAD_CODE_STRIPPING: YES
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 targets:
   UsageTracker:
     productName: Usage Tracker
@@ -25,6 +29,7 @@ targets:
       - path: App
       - path: Shared
     dependencies:
+      - package: Sparkle
       - target: UsageTrackerWidget
         embed: true
     entitlements:
@@ -41,6 +46,12 @@ targets:
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.productivity
         NSHumanReadableCopyright: "MIT. Based on CodexBar by Peter Steinberger."
+        SUFeedURL: "https://github.com/KaanEkimoz/usage-tracker-bar/releases/latest/download/appcast.xml"
+        SUPublicEDKey: "psZ9vUd9I+Y9v3k9y+iiMrOtQMWl1Q8TEzpVm5SEqf8="
+        SUVerifyUpdateBeforeExtraction: true
+        SURequireSignedFeed: true
+        SUEnableAutomaticChecks: false
+        SUAllowsAutomaticUpdates: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kaanekimoz.usagetracker

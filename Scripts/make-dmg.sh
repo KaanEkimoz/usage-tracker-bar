@@ -26,12 +26,25 @@ if [[ -n "${NOTARY_PROFILE:-}" ]]; then
     sign_bundle() {
         local bundle="$1" entitlements="$2"
         codesign -d --entitlements :- "$bundle" > "$entitlements" 2>/dev/null
-        /usr/libexec/PlistBuddy -c 'Delete :com.apple.security.get-task-allow' "$entitlements" 2>/dev/null || true
-        plutil -lint "$entitlements"
-        codesign --force --sign "$identity" --options runtime --timestamp \
-            --entitlements "$entitlements" "$bundle"
+        local sign_options=(--force --sign "$identity" --options runtime --timestamp)
+        if [[ -s "$entitlements" ]]; then
+            /usr/libexec/PlistBuddy -c 'Delete :com.apple.security.get-task-allow' "$entitlements" 2>/dev/null || true
+            plutil -lint "$entitlements"
+            sign_options+=(--entitlements "$entitlements")
+        fi
+        codesign "${sign_options[@]}" "$bundle"
     }
 
+    sparkle="$packaged_app/Contents/Frameworks/Sparkle.framework"
+    components="$sparkle/Versions/B"
+    for service in "$components"/XPCServices/*.xpc; do
+        if [[ -d "$service" ]]; then
+            sign_bundle "$service" "$stage/sparkle.entitlements"
+        fi
+    done
+    sign_bundle "$components/Autoupdate" "$stage/sparkle.entitlements"
+    sign_bundle "$components/Updater.app" "$stage/sparkle.entitlements"
+    sign_bundle "$sparkle" "$stage/sparkle.entitlements"
     sign_bundle "$packaged_app/Contents/PlugIns/UsageTrackerWidget.appex" "$stage/widget.entitlements"
     sign_bundle "$packaged_app" "$stage/app.entitlements"
     codesign --verify --deep --strict "$packaged_app"

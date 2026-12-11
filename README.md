@@ -62,7 +62,9 @@ Ayarlar’daki **Planlar** menüsü planı, fiyatı ve varsa kredi limitini dold
 
 ### Güncellemeler
 
-Menü çubuğu simgesine sağ tıklayıp **Güncellemeleri Denetle…** seçeneğini kullan. GitHub CLI ile depoya erişebiliyorsan uygulama yayımlanan sürümü gösterir. Diğer durumlarda GitHub Sürümler sayfası tarayıcıda açılır. Yeni sürümü DMG’den yükleyebilirsin.
+Menü çubuğu simgesine sağ tıklayıp **Güncellemeleri Denetle…** seçeneğini kullan. Yeni sürüm varsa Sparkle penceresinden indirip kurabilir ve uygulamayı yeniden açabilirsin. Sparkle, imzalı güncelleme kaynağını ve DMG’yi doğrular.
+
+Özel depoya uygulama içinden erişmek için GitHub CLI’da `gh auth login` ile depoya erişimi olan hesabı kullan. **v0.1.0** kullanıyorsan Sparkle’a geçmek için güncel DMG’yi bir kez indirip Uygulamalar klasörüne taşı.
 
 ### Kaynaktan derleme
 
@@ -79,6 +81,13 @@ Kendi Apple geliştirici hesabınla derlerken [proje ayarlarındaki](project.yml
 ### DMG oluşturma
 
 `Scripts/make-dmg.sh` yerel test paketini oluşturur. Dağıtım paketi için aynı Apple ekibine ait Developer ID Application sertifikası ve Anahtar Zinciri’nde kayıtlı bir `notarytool` profiliyle `NOTARY_PROFILE=profil-adı Scripts/make-dmg.sh` çalıştır. Çıktılar `build/dmg/` klasörüne yazılır.
+
+### Sürüm yayımlama
+
+1. `project.yml` içindeki sürümü ve yapı numarasını artır.
+2. `NOTARY_PROFILE=profil-adı Scripts/make-dmg.sh` ile dağıtım DMG’lerini hazırla.
+3. `Scripts/make-appcast.sh <sürüm> <sürüm-notları.md>` ile imzalı `appcast.xml` oluştur. Bu adım, Anahtar Zinciri’ndeki `UsageTracker` Sparkle anahtarını kullanır.
+4. `v<sürüm>` etiketli GitHub sürümüne `appcast.xml`, `UsageTracker-<sürüm>.dmg` ve `UsageTracker.dmg` dosyalarını ekle. Son sürümü ve uygulama içinden güncelleme akışını doğrula.
 
 ### Kaldırma
 
