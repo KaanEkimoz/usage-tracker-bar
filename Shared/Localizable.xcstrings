@@ -821,6 +821,16 @@
         }
       }
     },
+    "Latest release on GitHub: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub’daki son sürüm: %@"
+          }
+        }
+      }
+    },
     "List prices as of %@. You can edit them.": {
       "localizations": {
         "tr": {

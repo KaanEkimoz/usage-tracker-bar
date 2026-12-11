@@ -152,17 +152,21 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
                 NSWorkspace.shared.open(ReleaseCheck.releasesURL)
             case .noRelease:
                 showUpdateResult(String(localized: "No updates have been published."))
-            case .current:
-                showUpdateResult(String(localized: "Usage Tracker is up to date."))
+            case .current(let latest):
+                showUpdateResult(
+                    String(localized: "Usage Tracker is up to date."),
+                    detail: String(localized: "Latest release on GitHub: \(latest)"),
+                    canOpenReleases: true)
             case .available(let version):
                 showUpdateResult(String(localized: "Usage Tracker \(version) is available."), canOpenReleases: true)
             }
         }
     }
 
-    private func showUpdateResult(_ title: String, canOpenReleases: Bool = false) {
+    private func showUpdateResult(_ title: String, detail: String = "", canOpenReleases: Bool = false) {
         let alert = NSAlert()
         alert.messageText = title
+        alert.informativeText = detail
         if canOpenReleases {
             alert.addButton(withTitle: String(localized: "Open Releases"))
             alert.addButton(withTitle: String(localized: "Cancel"))
@@ -186,7 +190,7 @@ private enum ReleaseCheck {
     static let releasesURL = URL(string: "https://github.com/\(repo)/releases")!
 
     enum Result {
-        case openReleases, noRelease, current, available(String)
+        case openReleases, noRelease, current(String), available(String)
     }
 
     private struct Release: Decodable {
@@ -206,7 +210,7 @@ private enum ReleaseCheck {
         guard let release = releases.first(where: \.isLatest) ?? releases.first else { return .noRelease }
         guard let installed = versionParts(installedVersion), let latest = versionParts(release.tagName)
         else { return .openReleases }
-        return installed.lexicographicallyPrecedes(latest) ? .available(release.tagName) : .current
+        return installed.lexicographicallyPrecedes(latest) ? .available(release.tagName) : .current(release.tagName)
     }
 
     private static func versionParts(_ value: String?) -> [Int]? {
