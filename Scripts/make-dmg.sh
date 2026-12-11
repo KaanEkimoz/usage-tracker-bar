@@ -9,13 +9,53 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 
 mkdir "$stage/volume"
-ditto "$app" "$stage/volume/Usage Tracker.app"
+packaged_app="$stage/volume/Usage Tracker.app"
+ditto "$app" "$packaged_app"
 ln -s /Applications "$stage/volume/Applications"
+
+if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+    team=$(codesign -dv "$app" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+    identity=$(security find-identity -v -p codesigning | awk -v team="($team)" '
+        /Developer ID Application:/ && index($0, team) { print $2; exit }
+    ')
+    if [[ -z "$team" || -z "$identity" ]]; then
+        echo "A Developer ID Application identity for the app's team is required." >&2
+        exit 1
+    fi
+
+    sign_bundle() {
+        local bundle="$1" entitlements="$2"
+        codesign -d --entitlements :- "$bundle" > "$entitlements" 2>/dev/null
+        /usr/libexec/PlistBuddy -c 'Delete :com.apple.security.get-task-allow' "$entitlements" 2>/dev/null || true
+        plutil -lint "$entitlements"
+        codesign --force --sign "$identity" --options runtime --timestamp \
+            --entitlements "$entitlements" "$bundle"
+    }
+
+    sign_bundle "$packaged_app/Contents/PlugIns/UsageTrackerWidget.appex" "$stage/widget.entitlements"
+    sign_bundle "$packaged_app" "$stage/app.entitlements"
+    codesign --verify --deep --strict "$packaged_app"
+fi
+
+dmg="$stage/UsageTracker.dmg"
 hdiutil create -quiet -volname 'Usage Tracker' -srcfolder "$stage/volume" \
-    -fs HFS+ -format UDZO "$stage/UsageTracker.dmg"
-hdiutil verify -quiet "$stage/UsageTracker.dmg"
+    -fs HFS+ -format UDZO "$dmg"
+
+if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+    codesign --sign "$identity" --timestamp "$dmg"
+    notary_result="$stage/notarization.json"
+    xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait --output-format json > "$notary_result"
+    if [[ "$(plutil -extract status raw "$notary_result")" != Accepted ]]; then
+        cat "$notary_result" >&2
+        exit 1
+    fi
+    xcrun stapler staple "$dmg"
+    xcrun stapler validate "$dmg"
+    codesign --verify "$dmg"
+fi
+hdiutil verify -quiet "$dmg"
 
 mkdir -p build/dmg
-mv "$stage/UsageTracker.dmg" "build/dmg/UsageTracker-$version.dmg"
+mv "$dmg" "build/dmg/UsageTracker-$version.dmg"
 cp "build/dmg/UsageTracker-$version.dmg" build/dmg/UsageTracker.dmg
-printf 'Built local DMG at %s\n' "build/dmg/UsageTracker-$version.dmg"
+printf 'Built DMG at %s\n' "build/dmg/UsageTracker-$version.dmg"

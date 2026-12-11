@@ -3,6 +3,7 @@
   <h1>Usage Tracker</h1>
   <p>AI kotalarını, abonelik maliyetlerini ve yenileme tarihlerini macOS menü çubuğundan takip et.</p>
   <p><strong>macOS 14+</strong> · Türkçe ve İngilizce</p>
+  <p><strong><a href="https://github.com/KaanEkimoz/usage-tracker-bar/releases/latest/download/UsageTracker.dmg">Usage Tracker’ı İndir</a></strong></p>
   <p><a href="#ekran-görüntüleri">Ekran görüntüleri</a> · <a href="#desteklenen-araçlar">Desteklenen araçlar</a> · <a href="#kurulum">Kurulum</a></p>
 </div>
 
@@ -54,6 +55,17 @@ Ayarlar’daki **Planlar** menüsü planı, fiyatı ve varsa kredi limitini dold
 
 ## Kurulum
 
+1. [En son DMG’yi indir](https://github.com/KaanEkimoz/usage-tracker-bar/releases/latest/download/UsageTracker.dmg). GitHub’da depoya erişimi olan hesabınla oturum açman gerekir.
+2. DMG’yi aç, Usage Tracker’ı **Uygulamalar** klasörüne sürükle ve aç. Developer ID ile imzalanmış ve Apple tarafından onaylanmış paket, Apple Silicon ve Intel Mac’ler için tek bir DMG olarak sunulur.
+3. Menü çubuğundaki simgeye tıkla. **Ayarlar**’dan takip edeceğin araçları ve abonelik bilgilerini gir.
+4. Widget için masaüstüne sağ tıkla, **Widget’ları Düzenle**’yi seç ve **AI Abonelikleri**’ni ara.
+
+### Güncellemeler
+
+Menü çubuğu simgesine sağ tıklayıp **Güncellemeleri Denetle…** seçeneğini kullan. GitHub CLI ile depoya erişebiliyorsan uygulama yayımlanan sürümü gösterir. Diğer durumlarda GitHub Sürümler sayfası tarayıcıda açılır. Yeni sürümü DMG’den yükleyebilirsin.
+
+### Kaynaktan derleme
+
 Derlemek için Xcode 26+ ve [XcodeGen](https://github.com/yonaskolb/XcodeGen) gerekir.
 
 ```bash
@@ -62,16 +74,11 @@ Scripts/build.sh release
 open build/Build/Products/Release
 ```
 
-1. Finder’da açılan klasörden Usage Tracker uygulamasını **Uygulamalar** klasörüne taşı ve aç.
-2. Menü çubuğundaki simgeye tıkla. **Ayarlar**’dan takip edeceğin araçları ve abonelik bilgilerini gir.
-3. Mac’e giriş yaptığında uygulamanın otomatik açılması için **Ayarlar → Genel** bölümündeki oturum açma seçeneğini etkinleştir.
-4. Widget için masaüstüne sağ tıkla, **Widget’ları Düzenle**’yi seç ve **AI Abonelikleri**’ni ara.
-
 Kendi Apple geliştirici hesabınla derlerken [proje ayarlarındaki](project.yml) `DEVELOPMENT_TEAM` değerini ve [ortak depodaki](Shared/SharedStore.swift) App Group tanımını hesabına göre güncelle. Uygulama ile widget aynı App Group’u kullanır.
 
-### Yerel DMG
+### DMG oluşturma
 
-`Scripts/make-dmg.sh`, Apple Silicon ve Intel için tek bir uygulama derler ve uygulamayı **Uygulamalar** kısayoluyla birlikte `build/dmg/UsageTracker.dmg` içine koyar. Bu paket yerel test içindir. Harici dağıtım için uygulamanın ve widget’ın Developer ID ile imzalanması, DMG’nin Apple’a onaylatılması ve onay kaydının DMG’ye eklenmesi gerekir.
+`Scripts/make-dmg.sh` yerel test paketini oluşturur. Dağıtım paketi için aynı Apple ekibine ait Developer ID Application sertifikası ve Anahtar Zinciri’nde kayıtlı bir `notarytool` profiliyle `NOTARY_PROFILE=profil-adı Scripts/make-dmg.sh` çalıştır. Çıktılar `build/dmg/` klasörüne yazılır.
 
 ### Kaldırma
 

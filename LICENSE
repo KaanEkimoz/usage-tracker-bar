@@ -1,10 +1,7 @@
 MIT License
 
 Copyright (c) 2026 Kaan Usta
-
-Portions of this software (provider usage fetching logic) are derived from
-CodexBar (https://github.com/steipete/CodexBar),
-Copyright (c) 2026 Peter Steinberger, licensed under the MIT License.
+Copyright (c) 2026 Peter Steinberger
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
