@@ -40,6 +40,7 @@
 		CC13C88B99D2E3CAE252474B /* UsageTrackerWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E385E8E59B918057F0AAD113 /* UsageTrackerWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D64FC12056C9D6ABD869D54A /* AntigravityProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED3D6D5E5EE4165DF5F5A46 /* AntigravityProvider.swift */; };
 		DAE1AFE262A2CAAE227B10EA /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA2001058019FD91B12BC0A /* Formatting.swift */; };
+		DE7D63072E1D108E2FC7C244 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B15FAAADF5312B305473AB8 /* Feedback.swift */; };
 		DE86E962FD281375B72B7C5D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4686DD3FF4BC263024C5FAE2 /* SwiftUI.framework */; };
 		DF2321CD397AEB7C3C0E12EE /* PlanPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB886D6663BA0C20F3520B80 /* PlanPresets.swift */; };
 		E14FFAE23A94F7EA9C3592C0 /* PlanPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB886D6663BA0C20F3520B80 /* PlanPresets.swift */; };
@@ -93,6 +94,7 @@
 		6E6661F425E56915FE2F95C8 /* Usage Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Usage Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		73B8CF047D5D9948B24A5F15 /* GrokProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrokProvider.swift; sourceTree = "<group>"; };
 		76E1B2E73AC02ED89159D9C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7B15FAAADF5312B305473AB8 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
 		880CA32A611683DCD29953E7 /* ToolIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolIcon.swift; sourceTree = "<group>"; };
 		888277B3E87AAFE08D2E2F9E /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		932209B8149018921D73B43A /* SnapshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotRenderer.swift; sourceTree = "<group>"; };
@@ -210,6 +212,7 @@
 		AE2ABDCEA7C826BCB27D5E08 /* UI */ = {
 			isa = PBXGroup;
 			children = (
+				7B15FAAADF5312B305473AB8 /* Feedback.swift */,
 				B83BE94DFF5974FC4CD4E134 /* MenuBarIcon.swift */,
 				E0070BC941A8AB46B6DC7F47 /* MenuPanel.swift */,
 				BA6EFB7BC48340A0D7A7D9B5 /* SettingsView.swift */,
@@ -353,6 +356,7 @@
 				AB39C78719BE076094BEDFD1 /* CopilotProvider.swift in Sources */,
 				5C7A9D353D66A4B2CD669D7D /* ElevenLabsProvider.swift in Sources */,
 				06570FA3458F93673EEDA28E /* ExchangeRate.swift in Sources */,
+				DE7D63072E1D108E2FC7C244 /* Feedback.swift in Sources */,
 				1DE0B624033895A83FE9BAA5 /* Formatting.swift in Sources */,
 				B94F65DEA1196E9804E83CC2 /* GeminiProvider.swift in Sources */,
 				5F36F80C45F587FED8E5213D /* GrokProvider.swift in Sources */,

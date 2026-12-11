@@ -471,6 +471,16 @@
         }
       }
     },
+    "Copy Diagnostics": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanı Bilgilerini Kopyala"
+          }
+        }
+      }
+    },
     "Couldn't authenticate with Antigravity's local server. Try reopening Antigravity.": {
       "localizations": {
         "tr": {
@@ -597,6 +607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Günlük %@"
+          }
+        }
+      }
+    },
+    "Diagnostics copied.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanı bilgileri panoya kopyalandı."
           }
         }
       }
@@ -731,12 +751,32 @@
         }
       }
     },
+    "How can we reproduce it?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorunu nasıl yeniden oluşturabiliriz?"
+          }
+        }
+      }
+    },
     "How much of each tool you've used, and your monthly total.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Her aracın kullanımı ve aylık toplam maliyet."
+          }
+        }
+      }
+    },
+    "How would it help?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size nasıl yardımcı olur?"
           }
         }
       }
@@ -1037,6 +1077,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildirimler"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamam"
           }
         }
       }
@@ -1519,6 +1569,26 @@
         }
       }
     },
+    "Suggest a Feature…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özellik Öner…"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destek"
+          }
+        }
+      }
+    },
     "Test": {
       "localizations": {
         "tr": {
@@ -1755,6 +1825,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Haftalık %@"
+          }
+        }
+      }
+    },
+    "What did you expect?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne olmasını bekliyordunuz?"
+          }
+        }
+      }
+    },
+    "What happened?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne oldu?"
+          }
+        }
+      }
+    },
+    "What would you like Usage Tracker to do?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage Tracker’ın ne yapmasını istersiniz?"
           }
         }
       }

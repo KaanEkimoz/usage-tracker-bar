@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: Selection? = .tool(.claude)
 
     enum Selection: Hashable { case general, tool(ToolID) }
@@ -24,12 +25,8 @@ struct SettingsView: View {
                         }
                         .opacity(state.binding(tool).enabled ? 1 : 0.5)
                         .tag(Selection.tool(tool))
-                        .contextMenu {
-                            Button("Move Up") { withAnimation(.smooth) { state.move(tool, by: -1) } }
-                                .disabled(state.toolOrder.first == tool)
-                            Button("Move Down") { withAnimation(.smooth) { state.move(tool, by: 1) } }
-                                .disabled(state.toolOrder.last == tool)
-                        }
+                        .contextMenu { reorderActions(tool) }
+                        .accessibilityActions { reorderActions(tool) }
                     }
                     .onMove { state.moveTools(from: $0, to: $1) }
                 } header: {
@@ -61,6 +58,17 @@ struct SettingsView: View {
         }
         .onAppear(perform: applyFocus)
         .onChange(of: state.settingsFocus) { _, _ in applyFocus() }
+    }
+
+    @ViewBuilder private func reorderActions(_ tool: ToolID) -> some View {
+        Button("Move Up") { move(tool, by: -1) }
+            .disabled(state.toolOrder.first == tool)
+        Button("Move Down") { move(tool, by: 1) }
+            .disabled(state.toolOrder.last == tool)
+    }
+
+    private func move(_ tool: ToolID, by offset: Int) {
+        withAnimation(reduceMotion ? nil : .smooth) { state.move(tool, by: offset) }
     }
 
     /// The panel's Connect / Enter / Settings… buttons land on the right page.
@@ -425,6 +433,7 @@ struct ToolSettings: View {
 
 struct GeneralSettings: View {
     @Environment(AppState.self) private var state
+    @State private var diagnosticsCopied = false
 
     var body: some View {
         @Bindable var state = state
@@ -448,6 +457,16 @@ struct GeneralSettings: View {
                     set: { state.setOpensAtLogin($0) }))
                 LabeledContent("Monthly total") {
                     Text(verbatim: Fmt.tryAmount(state.totalMonthlyTRY, fractionDigits: 2))
+                }
+            }
+            Section("Support") {
+                Button("Report a Problem…") { Feedback.open(.problem) }
+                Button("Suggest a Feature…") { Feedback.open(.feature) }
+                Button("Copy Diagnostics") {
+                    diagnosticsCopied = Feedback.copyDiagnostics()
+                }
+                .alert("Diagnostics copied.", isPresented: $diagnosticsCopied) {
+                    Button("OK", role: .cancel) {}
                 }
             }
             Section {

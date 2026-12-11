@@ -59,7 +59,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         hosting.sizingOptions = [.preferredContentSize]
         popover.contentViewController = hosting
         popover.behavior = .transient
-        popover.animates = true
         popover.delegate = self
 
         if let button = statusItem.button {
@@ -109,6 +108,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     private func togglePopover() {
         guard let button = statusItem.button else { return }
+        popover.animates = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         if popover.isShown {
             popover.performClose(nil)
         } else {
@@ -174,7 +174,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     @objc private func reportProblem() {
-        NSWorkspace.shared.open(ReleaseCheck.reportURL)
+        Feedback.open(.problem)
     }
 
     @objc private func quit() { NSApp.terminate(nil) }
@@ -182,9 +182,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
 /// Uses existing GitHub CLI authentication to read the private repo's release list.
 private enum ReleaseCheck {
-    private static let repo = "KaanEkimoz/usage-tracker-bar"
+    private static let repo = Feedback.repository
     static let releasesURL = URL(string: "https://github.com/\(repo)/releases")!
-    static let reportURL = URL(string: "https://github.com/\(repo)/issues/new")!
 
     enum Result {
         case openReleases, noRelease, current, available(String)

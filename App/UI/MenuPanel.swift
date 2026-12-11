@@ -5,6 +5,7 @@ import SwiftUI
 /// how much is left in each tool, and what all of it costs per month.
 struct MenuPanel: View {
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var openSettings: (ToolID?) -> Void = { SettingsWindowController.shared.show(focus: $0) }
 
     var body: some View {
@@ -44,8 +45,8 @@ struct MenuPanel: View {
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
                     .tracking(-0.6)
                     .monospacedDigit()
-                    .contentTransition(.numericText(value: state.totalMonthlyTRY))
-                    .animation(.smooth(duration: 0.35), value: state.totalMonthlyTRY)
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: state.totalMonthlyTRY))
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: state.totalMonthlyTRY)
                 Text(verbatim: subtitle)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -120,6 +121,8 @@ private struct RefreshButton: View {
             }
         }
         .disabled(busy)
+        .accessibilityLabel(Text(busy ? "Refreshing…" : "Refresh"))
+        .accessibilityValue(state.lastRefresh.map { Text("Updated \(Fmt.relative($0))") } ?? Text(""))
         .help(Text("Refresh all (⌘R)"))
         .keyboardShortcut("r", modifiers: .command)
     }
@@ -147,6 +150,7 @@ private struct ToolGroup: View {
 
 struct ToolRow: View {
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let tool: ToolID
     let openSettings: (ToolID?) -> Void
 
@@ -181,8 +185,8 @@ struct ToolRow: View {
                                 .font(.system(size: 17, weight: .semibold, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundStyle(UsageLevel(used: headline).textColor)
-                                .contentTransition(.numericText(value: headline))
-                                .animation(.smooth(duration: 0.35), value: headline)
+                                .contentTransition(reduceMotion ? .identity : .numericText(value: headline))
+                                .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: headline)
                             Text(verbatim: headlineLabel)
                                 .font(.system(size: 10))
                                 .foregroundStyle(.secondary)
@@ -210,22 +214,25 @@ struct ToolRow: View {
                         Text("Renews \(Fmt.shortDate(renewal)) · \(Fmt.renewalPhrase(renewal))")
                     }
                     .font(.system(size: 10.5))
-                    .foregroundStyle(soon ? AnyShapeStyle(.orange) : AnyShapeStyle(.tertiary))
+                    .foregroundStyle(soon ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                 }
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 11)
         .contentShape(Rectangle())
-        .contextMenu {
-            if let url = tool.subscriptionURL {
-                Button("Open Account Page") { NSWorkspace.shared.open(url) }
-            }
-            if tool.supportsAutoFetch, sub.usageMode == .automatic {
-                Button("Refresh") { Task { await state.refresh(tool); state.publish() } }
-            }
-            Button("\(tool.displayName) Settings…") { openSettings(tool) }
+        .contextMenu { rowActions(sub) }
+        .accessibilityActions { rowActions(sub) }
+    }
+
+    @ViewBuilder private func rowActions(_ sub: Subscription) -> some View {
+        if let url = tool.subscriptionURL {
+            Button("Open Account Page") { NSWorkspace.shared.open(url) }
         }
+        if tool.supportsAutoFetch, sub.usageMode == .automatic {
+            Button("Refresh") { Task { await state.refresh(tool); state.publish() } }
+        }
+        Button("\(tool.displayName) Settings…") { openSettings(tool) }
     }
 
     private func headlineUsed(_ usage: ToolUsage?) -> Double? {
@@ -280,7 +287,7 @@ private struct WindowLine: View {
                 Text(window.resetsAt.map { Fmt.resetText($0, now: context.date) } ?? "")
                     .font(.system(size: 10.5))
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             .frame(width: 86, alignment: .trailing)

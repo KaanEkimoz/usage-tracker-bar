@@ -58,9 +58,7 @@ Derlemek için Xcode 26+ ve [XcodeGen](https://github.com/yonaskolb/XcodeGen) ge
 
 ```bash
 brew install xcodegen
-xcodegen generate
-xcodebuild -project UsageTracker.xcodeproj -scheme UsageTracker \
-  -configuration Release -derivedDataPath build -allowProvisioningUpdates build
+Scripts/build.sh release
 open build/Build/Products/Release
 ```
 
@@ -71,8 +69,20 @@ open build/Build/Products/Release
 
 Kendi Apple geliştirici hesabınla derlerken [proje ayarlarındaki](project.yml) `DEVELOPMENT_TEAM` değerini ve [ortak depodaki](Shared/SharedStore.swift) App Group tanımını hesabına göre güncelle. Uygulama ile widget aynı App Group’u kullanır.
 
+### Yerel DMG
+
+`Scripts/make-dmg.sh`, Apple Silicon ve Intel için tek bir uygulama derler ve uygulamayı **Uygulamalar** kısayoluyla birlikte `build/dmg/UsageTracker.dmg` içine koyar. Bu paket yerel test içindir. Harici dağıtım için uygulamanın ve widget’ın Developer ID ile imzalanması, DMG’nin Apple’a onaylatılması ve onay kaydının DMG’ye eklenmesi gerekir.
+
+### Kaldırma
+
+Varsa masaüstü widget’ını kaldır ve **Ayarlar → Genel** bölümünden oturum açınca başlatmayı kapat. Usage Tracker’dan çık, ardından uygulamayı **Uygulamalar** klasöründen Çöp Kutusu’na taşı.
+
+## Destek
+
+**Ayarlar → Genel → Destek** bölümünden sorun bildirebilir veya özellik önerebilirsiniz. GitHub’da düzenlenebilir bir taslak açılır. **Tanı Bilgilerini Kopyala** uygulama sürümünü, macOS sürümünü ve arayüz dilini yerel panoya kopyalar.
+
 ## Gizlilik ve lisans
 
 Abonelik bilgileri Mac’inde saklanır. Ayarlar’dan eklenen API anahtarları ve token’lar macOS Anahtar Zinciri’ne kaydedilir. Otomatik takip için ilgili sağlayıcılara, döviz kuru için TCMB’ye bağlanılır.
 
-Usage Tracker, [CodexBar](https://github.com/steipete/CodexBar) temel alınarak geliştirildi. Proje [MIT lisansıyla](LICENSE) dağıtılır.
+Usage Tracker, [CodexBar](https://github.com/steipete/CodexBar) temel alınarak geliştirildi. Kaynak kodu [MIT lisansıyla](LICENSE) dağıtılır. Ürün adları ve marka logoları ilgili sahiplerine aittir.

@@ -85,6 +85,9 @@ private struct ToolRing: View {
                 .monospacedDigit()
                 .foregroundStyle(used.map { UsageLevel(used: $0).textColor } ?? .secondary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: row.tool.displayName))
+        .accessibilityValue(used.map { Text("\(Fmt.percent($0)) used") } ?? Text("No data yet"))
     }
 }
 
@@ -129,7 +132,7 @@ private struct MediumLayout: View {
                 Spacer(minLength: 4)
                 Text("Next renewal")
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 NextRenewalLine(snap: snap, compact: true)
             }
             .frame(width: 108, alignment: .leading)
@@ -155,7 +158,7 @@ private struct LargeLayout: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Next renewal")
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     NextRenewalLine(snap: snap)
                 }
             }
