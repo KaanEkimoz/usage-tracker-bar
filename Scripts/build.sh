@@ -13,6 +13,6 @@ xcodebuild -project UsageTracker.xcodeproj -scheme UsageTracker \
     -configuration "$config" -destination 'generic/platform=macOS' \
     -derivedDataPath build "${@:2}" build
 
-app="build/Build/Products/$config/Usage Tracker.app"
+app="build/Build/Products/$config/AI Usage Tracker.app"
 codesign --verify --deep --strict "$app"
 printf 'Built %s\n' "$app"

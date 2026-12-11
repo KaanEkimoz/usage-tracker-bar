@@ -3,13 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 Scripts/build.sh release ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO
-app="build/Build/Products/Release/Usage Tracker.app"
+app="build/Build/Products/Release/AI Usage Tracker.app"
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 
 mkdir "$stage/volume"
-packaged_app="$stage/volume/Usage Tracker.app"
+packaged_app="$stage/volume/AI Usage Tracker.app"
 ditto "$app" "$packaged_app"
 ln -s /Applications "$stage/volume/Applications"
 
@@ -51,7 +51,7 @@ if [[ -n "${NOTARY_PROFILE:-}" ]]; then
 fi
 
 dmg="$stage/UsageTracker.dmg"
-hdiutil create -quiet -volname 'Usage Tracker' -srcfolder "$stage/volume" \
+hdiutil create -quiet -volname 'AI Usage Tracker' -srcfolder "$stage/volume" \
     -fs HFS+ -format UDZO "$dmg"
 
 if [[ -n "${NOTARY_PROFILE:-}" ]]; then

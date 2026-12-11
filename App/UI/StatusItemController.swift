@@ -32,7 +32,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             withTitle: String(localized: "Report a Problem…"), action: #selector(reportProblem), keyEquivalent: "")
             .target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "Quit Usage Tracker"), action: #selector(quit), keyEquivalent: "q").target = self
+        menu.addItem(withTitle: String(localized: "Quit AI Usage Tracker"), action: #selector(quit), keyEquivalent: "q").target = self
         return menu
     }
 
@@ -84,8 +84,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
                 button.title = ""
             }
             button.setAccessibilityLabel(top.map {
-                String(localized: "Usage Tracker, highest: \($0.tool.displayName) \(Fmt.percent($0.used)) used")
-            } ?? "Usage Tracker")
+                String(localized: "AI Usage Tracker, highest: \($0.tool.displayName) \(Fmt.percent($0.used)) used")
+            } ?? "AI Usage Tracker")
         } onChange: { [weak self] in
             Task { @MainActor in self?.render() }
         }
@@ -161,7 +161,7 @@ final class SettingsWindowController {
                 .environment(AppState.shared)
                 .frame(minWidth: 680, minHeight: 500))
             let w = NSWindow(contentViewController: hosting)
-            w.title = String(localized: "Usage Tracker Settings")
+            w.title = String(localized: "AI Usage Tracker Settings")
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             w.setContentSize(NSSize(width: 760, height: 560))
             w.isReleasedWhenClosed = false

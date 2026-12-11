@@ -13,7 +13,7 @@ struct DashboardWidgetView: View {
                 Image(systemName: "gauge.with.dots.needle.50percent")
                     .font(.system(size: 22))
                     .foregroundStyle(.secondary)
-                Text("Open Usage Tracker")
+                Text("Open AI Usage Tracker")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
             }

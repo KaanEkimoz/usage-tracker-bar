@@ -1131,12 +1131,12 @@
         }
       }
     },
-    "Open Usage Tracker": {
+    "Open AI Usage Tracker": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker'ı açın"
+            "value": "AI Usage Tracker'ı açın"
           }
         }
       }
@@ -1201,12 +1201,12 @@
         }
       }
     },
-    "Quit Usage Tracker": {
+    "Quit AI Usage Tracker": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker'dan Çık"
+            "value": "AI Usage Tracker'dan Çık"
           }
         }
       }
@@ -1389,12 +1389,12 @@
         }
       }
     },
-    "Return to Usage Tracker and try again.": {
+    "Return to AI Usage Tracker and try again.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker'a dönüp tekrar deneyin."
+            "value": "AI Usage Tracker'a dönüp tekrar deneyin."
           }
         }
       }
@@ -1729,42 +1729,42 @@
         }
       }
     },
-    "Usage Tracker %@ is available.": {
+    "AI Usage Tracker %@ is available.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker %@ sürümü yayımlandı."
+            "value": "AI Usage Tracker %@ sürümü yayımlandı."
           }
         }
       }
     },
-    "Usage Tracker Settings": {
+    "AI Usage Tracker Settings": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker Ayarları"
+            "value": "AI Usage Tracker Ayarları"
           }
         }
       }
     },
-    "Usage Tracker is up to date.": {
+    "AI Usage Tracker is up to date.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker güncel."
+            "value": "AI Usage Tracker güncel."
           }
         }
       }
     },
-    "Usage Tracker, highest: %@ %@ used": {
+    "AI Usage Tracker, highest: %@ %@ used": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker, en yüksek: %1$@ %2$@ kullanıldı"
+            "value": "AI Usage Tracker, en yüksek: %1$@ %2$@ kullanıldı"
           }
         }
       }
@@ -1859,12 +1859,12 @@
         }
       }
     },
-    "What would you like Usage Tracker to do?": {
+    "What would you like AI Usage Tracker to do?": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage Tracker’ın ne yapmasını istersiniz?"
+            "value": "AI Usage Tracker’ın ne yapmasını istersiniz?"
           }
         }
       }
@@ -1879,12 +1879,12 @@
         }
       }
     },
-    "You can close this tab and return to Usage Tracker.": {
+    "You can close this tab and return to AI Usage Tracker.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu sekmeyi kapatıp Usage Tracker'a dönebilirsiniz."
+            "value": "Bu sekmeyi kapatıp AI Usage Tracker'a dönebilirsiniz."
           }
         }
       }

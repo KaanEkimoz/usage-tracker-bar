@@ -1,4 +1,4 @@
-# Usage Tracker proje talimatları
+# AI Usage Tracker proje talimatları
 
 - Her anlamlı özelliği ve hata düzeltmesini doğruladıktan sonra ayrı, açıklayıcı bir commit oluşturun.
 - Küçük biçim, metin ve düzenleme değişikliklerini ilgili commit’e dahil edin.

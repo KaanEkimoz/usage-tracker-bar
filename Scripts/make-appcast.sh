@@ -12,7 +12,7 @@ fi
 tools="build/SourcePackages/artifacts/sparkle/Sparkle/bin"
 dmg="build/dmg/UsageTracker-$version.dmg"
 [[ -x "$tools/generate_appcast" && -x "$tools/sign_update" ]] || {
-    echo "Build Usage Tracker to resolve the Sparkle tools first." >&2
+    echo "Build AI Usage Tracker to resolve the Sparkle tools first." >&2
     exit 1
 }
 xcrun stapler validate "$dmg"

@@ -176,10 +176,10 @@ enum XAIOAuth {
 
     private static func page(success: Bool) -> String {
         let title = success ? String(localized: "Signed in to Grok") : String(localized: "Sign-in failed")
-        let text = success ? String(localized: "You can close this tab and return to Usage Tracker.")
-                           : String(localized: "Return to Usage Tracker and try again.")
+        let text = success ? String(localized: "You can close this tab and return to AI Usage Tracker.")
+                           : String(localized: "Return to AI Usage Tracker and try again.")
         return """
-        <!doctype html><meta charset="utf-8"><title>Usage Tracker</title>
+        <!doctype html><meta charset="utf-8"><title>AI Usage Tracker</title>
         <style>body{font:15px -apple-system,system-ui;display:grid;place-items:center;height:90vh;margin:0;color:#1d1d1f}
         @media(prefers-color-scheme:dark){body{background:#1e1e1e;color:#f5f5f7}}h1{font-size:20px;margin:0 0 6px}p{opacity:.7;margin:0}</style>
         <div style="text-align:center"><h1>\(title)</h1><p>\(text)</p></div>

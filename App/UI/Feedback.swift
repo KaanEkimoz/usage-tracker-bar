@@ -25,7 +25,7 @@ enum Feedback {
             ]
         case .feature:
             prompts = [
-                String(localized: "What would you like Usage Tracker to do?"),
+                String(localized: "What would you like AI Usage Tracker to do?"),
                 String(localized: "How would it help?"),
             ]
         }
@@ -43,7 +43,7 @@ enum Feedback {
         let os = ProcessInfo.processInfo.operatingSystemVersion
         let language = Bundle.main.preferredLocalizations.first ?? "?"
         return """
-        Usage Tracker \(version) (\(build))
+        AI Usage Tracker \(version) (\(build))
         macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)
         Language: \(language)
         """

@@ -93,7 +93,6 @@
 		5E2FB2C84B69CF8D104210F6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5ED3D6D5E5EE4165DF5F5A46 /* AntigravityProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityProvider.swift; sourceTree = "<group>"; };
 		6A11DC8516368B32EB500521 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
-		6E6661F425E56915FE2F95C8 /* Usage Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Usage Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		73B8CF047D5D9948B24A5F15 /* GrokProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrokProvider.swift; sourceTree = "<group>"; };
 		76E1B2E73AC02ED89159D9C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7B15FAAADF5312B305473AB8 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
@@ -116,6 +115,7 @@
 		E47D7E31C3FDB48E7E6D1E71 /* CopilotProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopilotProvider.swift; sourceTree = "<group>"; };
 		EB886D6663BA0C20F3520B80 /* PlanPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanPresets.swift; sourceTree = "<group>"; };
 		ED5E8F1DA6382666000C59CA /* CodexProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexProvider.swift; sourceTree = "<group>"; };
+		F2CC0E49E3C50F76E7FBBD8E /* AI Usage Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AI Usage Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F93D3C598BF818CFB5517D5E /* UsageTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageTrackerApp.swift; sourceTree = "<group>"; };
 		F9D1651A6A887E5B0F56825E /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -144,7 +144,7 @@
 		1A9B17A60A8DE899132E6E46 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				6E6661F425E56915FE2F95C8 /* Usage Tracker.app */,
+				F2CC0E49E3C50F76E7FBBD8E /* AI Usage Tracker.app */,
 				E385E8E59B918057F0AAD113 /* UsageTrackerWidget.appex */,
 			);
 			name = Products;
@@ -273,7 +273,7 @@
 				B129210B1F92606D620C3D76 /* Sparkle */,
 			);
 			productName = UsageTracker;
-			productReference = 6E6661F425E56915FE2F95C8 /* Usage Tracker.app */;
+			productReference = F2CC0E49E3C50F76E7FBBD8E /* AI Usage Tracker.app */;
 			productType = "com.apple.product-type.application";
 		};
 		576817A8341F801938B4E5B9 /* UsageTrackerWidget */ = {
@@ -600,7 +600,7 @@
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.kaanekimoz.usagetracker;
-				PRODUCT_NAME = "Usage Tracker";
+				PRODUCT_NAME = "AI Usage Tracker";
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -619,7 +619,7 @@
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.kaanekimoz.usagetracker;
-				PRODUCT_NAME = "Usage Tracker";
+				PRODUCT_NAME = "AI Usage Tracker";
 				SDKROOT = macosx;
 			};
 			name = Debug;
