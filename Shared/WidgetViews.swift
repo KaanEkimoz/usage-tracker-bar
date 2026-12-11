@@ -35,16 +35,25 @@ private struct TotalBlock: View {
     var size: CGFloat = 22
 
     var body: some View {
+        let cost = snap.monthlyTotal
         VStack(alignment: .leading, spacing: 0) {
             Text("Monthly total")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
-            Text(Fmt.tryAmount(snap.totalMonthlyTRY))
+            Text(verbatim: cost.usd.map { Fmt.price($0, .USD) } ?? "—")
                 .font(.system(size: size, weight: .semibold, design: .rounded))
                 .tracking(size > 20 ? -0.5 : -0.2)
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
+            if let secondary = Fmt.secondaryPrice(cost) {
+                Text(verbatim: secondary)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.65)
+                    .lineLimit(1)
+            }
         }
     }
 }
@@ -218,7 +227,7 @@ extension DashboardSnapshot {
     static var preview: DashboardSnapshot {
         let now = Date.now
         func row(_ t: ToolID, _ plan: String, _ tl: Double, _ used: Double?, days: Int) -> Row {
-            Row(tool: t, plan: plan, monthlyCostTRY: tl, price: tl, currency: .TRY, period: .monthly,
+            Row(tool: t, plan: plan, price: tl, currency: .TRY, period: .monthly,
                 renewal: now.addingTimeInterval(Double(days) * 86400),
                 usage: used.map { ToolUsage(windows: [UsageWindow(label: WindowLabel.fiveHour, usedPercent: $0,
                                                                    resetsAt: now.addingTimeInterval(5400))]) })
@@ -228,6 +237,6 @@ extension DashboardSnapshot {
             row(.gemini, "AI Pro", 720, nil, days: 20), row(.antigravity, "Google AI Pro", 0, 0, days: 20),
             row(.grok, "SuperGrok", 1520, 93, days: 2), row(.elevenlabs, "Creator", 1115, 41, days: 15),
             row(.higgsfield, "Pro", 1470, 55, days: 25),
-        ], totalMonthlyTRY: 10909, usdTry: 50.7, generatedAt: now)
+        ], exchangeRates: ExchangeRates(perUSD: ["TRY": 50.7]), generatedAt: now)
     }
 }

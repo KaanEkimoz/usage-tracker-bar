@@ -661,6 +661,16 @@
         }
       }
     },
+    "Exchange rate unavailable": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Döviz kuru alınamadı"
+          }
+        }
+      }
+    },
     "Fill in a plan's name and price": {
       "localizations": {
         "tr": {
@@ -847,6 +857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elle"
+          }
+        }
+      }
+    },
+    "Manual USD → TRY rate (optional)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle USD → TRY kuru (isteğe bağlı)"
           }
         }
       }
@@ -1201,6 +1221,16 @@
         }
       }
     },
+    "Primary currency": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana para birimi"
+          }
+        }
+      }
+    },
     "Quit AI Usage Tracker": {
       "localizations": {
         "tr": {
@@ -1415,6 +1445,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaydet"
+          }
+        }
+      }
+    },
+    "Secondary currency": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İkinci para birimi"
           }
         }
       }
@@ -1685,6 +1725,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Takip et"
+          }
+        }
+      }
+    },
+    "USD → %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD → %@"
           }
         }
       }

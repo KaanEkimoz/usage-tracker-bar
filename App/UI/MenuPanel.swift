@@ -36,24 +36,41 @@ struct MenuPanel: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .lastTextBaseline) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Monthly total")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.secondary)
-                Text(verbatim: Fmt.tryAmount(state.totalMonthlyTRY))
+        let cost = state.monthlyTotal
+        return VStack(alignment: .leading, spacing: 1) {
+            Text("Monthly total")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: cost.usd.map { Fmt.price($0, .USD) } ?? "—")
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
                     .tracking(-0.6)
                     .monospacedDigit()
-                    .contentTransition(reduceMotion ? .identity : .numericText(value: state.totalMonthlyTRY))
-                    .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: state.totalMonthlyTRY)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: cost.usd ?? 0))
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: cost.usd)
+                if let secondary = Fmt.secondaryPrice(cost) {
+                    Text(verbatim: secondary)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            if cost.usd == nil {
+                Text("Exchange rate unavailable")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            } else {
                 Text(verbatim: subtitle)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var subtitle: String {
@@ -178,10 +195,19 @@ struct ToolRow: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(tool.displayName)
                             .font(.system(size: 13, weight: .semibold))
-                        Text(planLine(sub))
+                        Text(sub.plan.isEmpty ? String(localized: "No plan set") : sub.plan)
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        if sub.price > 0 {
+                            let cost = state.effectiveRates.cost(for: sub.billingAmount, secondary: state.secondaryCurrency)
+                            Text(verbatim: Fmt.costLine(cost, fallback: sub.billingAmount, period: sub.period))
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                        }
                     }
                     Spacer(minLength: 8)
                     if let headline {
@@ -242,18 +268,6 @@ struct ToolRow: View {
 
     private func headlineUsed(_ usage: ToolUsage?) -> Double? {
         usage?.primaryUsedPercent
-    }
-
-    private func planLine(_ sub: Subscription) -> String {
-        var parts: [String] = []
-        parts.append(sub.plan.isEmpty ? String(localized: "No plan set") : sub.plan)
-        if sub.price > 0 {
-            parts.append(Fmt.price(sub.price, sub.currency) + (sub.period == .yearly ? String(localized: "/yr") : String(localized: "/mo")))
-            if sub.currency == .USD || sub.period == .yearly {
-                parts.append("≈ " + Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry)) + String(localized: "/mo"))
-            }
-        }
-        return parts.joined(separator: " · ")
     }
 
     /// Short status + one clear action instead of a paragraph of error text.

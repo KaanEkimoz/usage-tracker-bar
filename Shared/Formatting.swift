@@ -2,19 +2,34 @@ import Foundation
 import SwiftUI
 
 /// All formatting follows the user's macOS language and region.
-/// Money is always shown in TRY (the monthly total is TL by design), with the narrow ₺ symbol.
 enum Fmt {
     static var locale: Locale { .autoupdatingCurrent }
 
-    static func tryAmount(_ value: Double, fractionDigits: Int = 0) -> String {
-        value.formatted(.currency(code: "TRY").presentation(.narrow).locale(locale)
-            .precision(.fractionLength(fractionDigits)))
+    static func currencyName(_ currency: Currency) -> String {
+        let code = currency.rawValue
+        return locale.localizedString(forCurrencyCode: code).map { "\(code) · \($0)" } ?? code
     }
 
-    static func price(_ value: Double, _ currency: Currency) -> String {
-        let digits = value.rounded() == value ? 0 : 2
-        return value.formatted(.currency(code: currency.rawValue).presentation(.narrow).locale(locale)
+    static func price(_ value: Double, _ currency: Currency, rounded: Bool = false) -> String {
+        let amount = rounded ? value.rounded() : value
+        let digits = amount.rounded() == amount ? 0 : 2
+        // Keep other dollar currencies unambiguous beside a USD price.
+        return amount.formatted(.currency(code: currency.rawValue)
+            .presentation(currency == .CAD || currency == .AUD ? .isoCode : .narrow).locale(locale)
             .precision(.fractionLength(digits)))
+    }
+
+    static func secondaryPrice(_ cost: DisplayCost) -> String? {
+        guard let amount = cost.secondary, amount != 0 else { return nil }
+        return "≈ \(price(amount, cost.secondaryCurrency, rounded: true))"
+    }
+
+    static func costLine(_ cost: DisplayCost, fallback: CurrencyAmount? = nil, period: BillingPeriod? = nil) -> String {
+        let suffix = period?.suffix ?? ""
+        if let usd = cost.usd {
+            return [price(usd, .USD) + suffix, secondaryPrice(cost)].compactMap { $0 }.joined(separator: " · ")
+        }
+        return fallback.map { price($0.value, $0.currency) + suffix } ?? "—"
     }
 
     /// "%12" in Turkish, "12%" in English.

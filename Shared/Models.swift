@@ -66,15 +66,65 @@ enum ToolID: String, CaseIterable, Codable, Identifiable, Sendable {
 }
 
 enum Currency: String, CaseIterable, Codable, Sendable, Identifiable {
-    case TRY, USD
+    case USD, TRY, EUR, GBP, CAD, AUD, CHF, JPY
     var id: String { rawValue }
-    var symbol: String { self == .TRY ? "₺" : "$" }
+
+    static var secondaryChoices: [Currency] { allCases.filter { $0 != .USD } }
+}
+
+struct CurrencyAmount {
+    let value: Double
+    let currency: Currency
+}
+
+struct DisplayCost {
+    let usd: Double?
+    let secondary: Double?
+    let secondaryCurrency: Currency
+}
+
+/// Units of each currency per one USD. A missing rate is distinct from a zero price.
+struct ExchangeRates: Codable, Sendable {
+    var perUSD: [String: Double] = [:]
+
+    func rate(for currency: Currency) -> Double? {
+        if currency == .USD { return 1 }
+        guard let rate = perUSD[currency.rawValue], rate.isFinite, rate > 0 else { return nil }
+        return rate
+    }
+
+    func convert(_ amount: CurrencyAmount, to currency: Currency) -> Double? {
+        guard amount.value.isFinite else { return nil }
+        if amount.value == 0 || currency == amount.currency { return amount.value }
+        guard let from = rate(for: amount.currency), let to = rate(for: currency) else { return nil }
+        let result = amount.value / from * to
+        return result.isFinite ? result : nil
+    }
+
+    func cost(for amount: CurrencyAmount, secondary currency: Currency) -> DisplayCost {
+        DisplayCost(usd: convert(amount, to: .USD), secondary: convert(amount, to: currency), secondaryCurrency: currency)
+    }
+
+    func total(for amounts: [CurrencyAmount], secondary currency: Currency) -> DisplayCost {
+        func sum(in target: Currency) -> Double? {
+            var total = 0.0
+            for amount in amounts {
+                guard let converted = convert(amount, to: target) else { return nil }
+                total += converted
+            }
+            return total.isFinite ? total : nil
+        }
+        return DisplayCost(usd: sum(in: .USD), secondary: sum(in: currency), secondaryCurrency: currency)
+    }
 }
 
 enum BillingPeriod: String, CaseIterable, Codable, Sendable, Identifiable {
     case monthly, yearly
     var id: String { rawValue }
     var title: String { self == .monthly ? String(localized: "Monthly") : String(localized: "Yearly") }
+    var suffix: String { self == .monthly ? String(localized: "/mo") : String(localized: "/yr") }
+
+    func monthlyPrice(_ price: Double) -> Double { self == .yearly ? price / 12 : price }
 }
 
 /// How the usage value of a tool is obtained.
@@ -127,11 +177,8 @@ struct Subscription: Codable, Equatable, Sendable {
         upcomingRenewalCycle(now: now, calendar: calendar)?.date
     }
 
-    /// Monthly cost in TRY.
-    func monthlyCostTRY(usdTry: Double) -> Double {
-        let monthly = period == .monthly ? price : price / 12
-        return currency == .TRY ? monthly : monthly * usdTry
-    }
+    var billingAmount: CurrencyAmount { CurrencyAmount(value: price, currency: currency) }
+    var monthlyAmount: CurrencyAmount { CurrencyAmount(value: period.monthlyPrice(price), currency: currency) }
 }
 
 /// Localized names for limit windows; labels are stored already localized in snapshots.
@@ -194,7 +241,6 @@ struct DashboardSnapshot: Codable, Sendable {
     struct Row: Codable, Sendable, Identifiable {
         var tool: ToolID
         var plan: String
-        var monthlyCostTRY: Double
         var price: Double
         var currency: Currency
         var period: BillingPeriod
@@ -204,11 +250,19 @@ struct DashboardSnapshot: Codable, Sendable {
     }
 
     var rows: [Row]
-    var totalMonthlyTRY: Double
-    var usdTry: Double
+    var exchangeRates: ExchangeRates? = nil
+    var secondaryCurrency: Currency? = nil
+    // The previous widget snapshot saved just the USD/TRY rate.
+    var usdTry: Double? = nil
     var generatedAt: Date
 
-    static let empty = DashboardSnapshot(rows: [], totalMonthlyTRY: 0, usdTry: 0, generatedAt: .distantPast)
+    static let empty = DashboardSnapshot(rows: [], generatedAt: .distantPast)
+
+    var monthlyTotal: DisplayCost {
+        let rates = exchangeRates ?? ExchangeRates(perUSD: usdTry.map { ["TRY": $0] } ?? [:])
+        let amounts = rows.map { CurrencyAmount(value: $0.period.monthlyPrice($0.price), currency: $0.currency) }
+        return rates.total(for: amounts, secondary: secondaryCurrency ?? .TRY)
+    }
 
     var nextRenewal: Row? {
         rows.filter { $0.renewal != nil }.min { $0.renewal! < $1.renewal! }

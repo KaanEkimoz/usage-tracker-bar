@@ -25,7 +25,7 @@ The v0.1.1 download appears as **Usage Tracker** in Applications. If you are on 
 ## Features
 
 - **Usage at a glance.** See which limits are closest, when they reset, and how many credits are left.
-- **One monthly total in TRY.** Enter prices in TRY or USD. Yearly plans count at their monthly equivalent, and USD conversion uses the Turkish central bank rate or your own rate.
+- **One monthly total in USD.** See a rounded equivalent in your preferred currency. Enter prices in USD, TRY, EUR, GBP, CAD, AUD, CHF, or JPY. Yearly plans count at their monthly equivalent.
 - **Renewal reminders.** Choose how many days in advance you want a notification.
 - **Desktop widget.** Add AI Subscriptions in small, medium, or large from the macOS widget gallery.
 - **Right-click shortcuts.** Open tool settings and account pages, manage Open at Login, and check for updates.
@@ -52,6 +52,8 @@ The app reads quotas from provider sessions, APIs, or local apps. Prices and ren
 | Higgsfield, Google Flow | Manual credit entry |
 
 Subscription details stay on your Mac. API keys and tokens added in Settings are stored in Keychain. The app and widget share a local snapshot through a macOS App Group.
+
+Currency conversion uses the Turkish central bank’s daily rates, with an exchange-rate API as a fallback. Choose the secondary currency under **Settings → General**, where you can also override the USD-to-TRY rate.
 
 <details>
 <summary>Build from source and package a release</summary>

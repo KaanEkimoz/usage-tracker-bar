@@ -4,38 +4,13 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var selection: Selection? = .tool(.claude)
+    @State private var selection: Selection? = .general
 
     enum Selection: Hashable { case general, tool(ToolID) }
 
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Section {
-                    ForEach(state.toolOrder) { tool in
-                        HStack {
-                            Label { Text(verbatim: tool.displayName) } icon: { ToolTile(tool: tool, size: 20) }
-                            Spacer()
-                            if state.binding(tool).enabled, state.binding(tool).price > 0 {
-                                Text(verbatim: Fmt.price(state.binding(tool).price, state.binding(tool).currency))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                            }
-                        }
-                        .opacity(state.binding(tool).enabled ? 1 : 0.5)
-                        .tag(Selection.tool(tool))
-                        .contextMenu { reorderActions(tool) }
-                        .accessibilityActions { reorderActions(tool) }
-                    }
-                    .onMove { state.moveTools(from: $0, to: $1) }
-                } header: {
-                    Text("Tools")
-                } footer: {
-                    Text("Drag to reorder. The panel and widget use this order.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
                 Section {
                     Label {
                         Text("General")
@@ -47,6 +22,33 @@ struct SettingsView: View {
                             .background(Color.gray, in: RoundedRectangle(cornerRadius: 4.7, style: .continuous))
                     }
                     .tag(Selection.general)
+                }
+                Section {
+                    ForEach(state.toolOrder) { tool in
+                        let sub = state.binding(tool)
+                        HStack {
+                            Label { Text(verbatim: tool.displayName) } icon: { ToolTile(tool: tool, size: 20) }
+                            Spacer()
+                            if sub.enabled, sub.price > 0 {
+                                let price = state.effectiveRates.convert(sub.billingAmount, to: .USD)
+                                Text(verbatim: price.map { Fmt.price($0, .USD) } ?? Fmt.price(sub.price, sub.currency))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                            }
+                        }
+                        .opacity(sub.enabled ? 1 : 0.5)
+                        .tag(Selection.tool(tool))
+                        .contextMenu { reorderActions(tool) }
+                        .accessibilityActions { reorderActions(tool) }
+                    }
+                    .onMove { state.moveTools(from: $0, to: $1) }
+                } header: {
+                    Text("Tools")
+                } footer: {
+                    Text("Drag to reorder. The panel and widget use this order.")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
                 }
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
@@ -161,7 +163,7 @@ struct ToolSettings: View {
                     TextField("Price", value: bind(\.price),
                               format: .number.precision(.fractionLength(0...2)).locale(Fmt.locale))
                     Picker("Currency", selection: bind(\.currency)) {
-                        ForEach(Currency.allCases) { Text(verbatim: "\($0.symbol) \($0.rawValue)").tag($0) }
+                        ForEach(Currency.allCases) { Text(verbatim: Fmt.currencyName($0)).tag($0) }
                     }
                     .labelsHidden()
                     .fixedSize()
@@ -189,7 +191,8 @@ struct ToolSettings: View {
                 }
                 if sub.price > 0 {
                     LabeledContent("Per month") {
-                        Text(verbatim: Fmt.tryAmount(sub.monthlyCostTRY(usdTry: state.effectiveUsdTry), fractionDigits: 2))
+                        let cost = state.effectiveRates.cost(for: sub.monthlyAmount, secondary: state.secondaryCurrency)
+                        Text(verbatim: Fmt.costLine(cost, fallback: sub.monthlyAmount))
                     }
                 }
             }
@@ -438,25 +441,29 @@ struct GeneralSettings: View {
     var body: some View {
         @Bindable var state = state
         Form {
-            Section("Notifications") {
-                Stepper("Remind me \(state.reminderDays) days before renewal", value: $state.reminderDays, in: 0...14)
-            }
             Section("Exchange rate") {
-                LabeledContent("USD → TRY (TCMB)") {
-                    Text(verbatim: state.usdTry > 0
-                         ? state.usdTry.formatted(.number.precision(.fractionLength(4)).locale(Fmt.locale)) : "—")
+                LabeledContent("Primary currency", value: "USD")
+                Picker("Secondary currency", selection: $state.secondaryCurrency) {
+                    ForEach(Currency.secondaryChoices) { Text(verbatim: Fmt.currencyName($0)).tag($0) }
+                }
+                LabeledContent("USD → \(state.secondaryCurrency.rawValue)") {
+                    let rate = state.effectiveRates.rate(for: state.secondaryCurrency)
+                    Text(verbatim: rate.map { $0.formatted(.number.precision(.fractionLength(4)).locale(Fmt.locale)) } ?? "—")
                         .monospacedDigit()
                 }
-                TextField("Manual rate (empty = automatic)", value: $state.manualUsdTry,
+                TextField("Manual USD → TRY rate (optional)", value: $state.manualUsdTry,
                           format: .number.precision(.fractionLength(0...4)).locale(Fmt.locale))
                 Button("Update rate now") { Task { await state.refreshRate(); state.publish() } }
+            }
+            Section("Notifications") {
+                Stepper("Remind me \(state.reminderDays) days before renewal", value: $state.reminderDays, in: 0...14)
             }
             Section("App") {
                 Toggle("Open at login", isOn: Binding(
                     get: { state.opensAtLogin },
                     set: { state.setOpensAtLogin($0) }))
                 LabeledContent("Monthly total") {
-                    Text(verbatim: Fmt.tryAmount(state.totalMonthlyTRY, fractionDigits: 2))
+                    Text(verbatim: Fmt.costLine(state.monthlyTotal))
                 }
             }
             Section("Support") {

@@ -14,9 +14,23 @@ final class AppState {
     var usage: [ToolID: ToolUsage] = [:]
     var refreshing: Set<ToolID> = []
     private(set) var isRefreshingAll = false
-    var usdTry: Double { didSet { defaults.set(usdTry, forKey: Keys.usdTry) } }
-    var usdTryUpdatedAt: Date?
-    var manualUsdTry: Double? { didSet { defaults.set(manualUsdTry, forKey: Keys.manualUsdTry) } }
+    private(set) var exchangeRates: ExchangeRates {
+        didSet { defaults.set(exchangeRates.perUSD, forKey: Keys.exchangeRates) }
+    }
+    var secondaryCurrency: Currency {
+        didSet {
+            defaults.set(secondaryCurrency.rawValue, forKey: Keys.secondaryCurrency)
+            scheduleReminders()
+            publish()
+        }
+    }
+    var manualUsdTry: Double? {
+        didSet {
+            defaults.set(manualUsdTry, forKey: Keys.manualUsdTry)
+            scheduleReminders()
+            publish()
+        }
+    }
     var reminderDays: Int { didSet { defaults.set(reminderDays, forKey: Keys.reminderDays); scheduleReminders() } }
     /// User-chosen display order (Settings sidebar); drives the panel and the widget.
     var toolOrder: [ToolID] {
@@ -37,6 +51,8 @@ final class AppState {
         static let subscriptions = "subscriptions.v1"
         static let usage = "usage.v1"
         static let usdTry = "fx.usdTry"
+        static let exchangeRates = "fx.perUSD"
+        static let secondaryCurrency = "fx.secondaryCurrency"
         static let manualUsdTry = "fx.manualUsdTry"
         static let reminderDays = "reminderDays"
         static let toolOrder = "toolOrder.v1"
@@ -61,7 +77,13 @@ final class AppState {
             subs[tool] = sub
         }
         subscriptions = subs
-        usdTry = store.object(forKey: Keys.usdTry) as? Double ?? 0
+        var savedRates = store.dictionary(forKey: Keys.exchangeRates) as? [String: Double] ?? [:]
+        if savedRates["TRY"] == nil, let legacyRate = store.object(forKey: Keys.usdTry) as? Double, legacyRate > 0 {
+            savedRates["TRY"] = legacyRate
+        }
+        exchangeRates = ExchangeRates(perUSD: savedRates)
+        let savedCurrency = store.string(forKey: Keys.secondaryCurrency).flatMap(Currency.init(rawValue:))
+        secondaryCurrency = savedCurrency.flatMap { Currency.secondaryChoices.contains($0) ? $0 : nil } ?? .TRY
         manualUsdTry = store.object(forKey: Keys.manualUsdTry) as? Double
         reminderDays = store.object(forKey: Keys.reminderDays) as? Int ?? 3
         // Saved order first; tools added in later versions go to the end.
@@ -88,7 +110,11 @@ final class AppState {
         guard toolOrder.indices.contains(j) else { return }
         toolOrder.swapAt(i, j)
     }
-    var effectiveUsdTry: Double { manualUsdTry ?? usdTry }
+    var effectiveRates: ExchangeRates {
+        var rates = exchangeRates
+        if let manualUsdTry, manualUsdTry.isFinite, manualUsdTry > 0 { rates.perUSD["TRY"] = manualUsdTry }
+        return rates
+    }
 
     /// The tool whose tightest limit is most used (drives the menu bar icon).
     var mostUsed: (tool: ToolID, used: Double)? {
@@ -97,8 +123,8 @@ final class AppState {
             .max { $0.used < $1.used }
     }
 
-    var totalMonthlyTRY: Double {
-        enabledTools.reduce(0) { $0 + (subscriptions[$1]?.monthlyCostTRY(usdTry: effectiveUsdTry) ?? 0) }
+    var monthlyTotal: DisplayCost {
+        effectiveRates.total(for: enabledTools.map { binding($0).monthlyAmount }, secondary: secondaryCurrency)
     }
 
     func binding(_ tool: ToolID) -> Subscription { subscriptions[tool] ?? Subscription() }
@@ -211,9 +237,8 @@ final class AppState {
     }
 
     func refreshRate() async {
-        if let rate = await ExchangeRate.fetchUSDTRY() {
-            usdTry = rate
-            usdTryUpdatedAt = .now
+        if let rates = await ExchangeRate.fetch() {
+            exchangeRates.perUSD.merge(rates.perUSD) { _, current in current }
         }
     }
 
@@ -230,12 +255,12 @@ final class AppState {
         if let data = try? SharedStore.encoder.encode(usage) { defaults.set(data, forKey: Keys.usage) }
         let rows = enabledTools.map { tool -> DashboardSnapshot.Row in
             let sub = binding(tool)
-            return .init(tool: tool, plan: sub.plan, monthlyCostTRY: sub.monthlyCostTRY(usdTry: effectiveUsdTry),
+            return .init(tool: tool, plan: sub.plan,
                          price: sub.price, currency: sub.currency, period: sub.period,
                          renewal: sub.upcomingRenewal(), usage: displayUsage(tool))
         }
-        SharedStore.write(DashboardSnapshot(rows: rows, totalMonthlyTRY: totalMonthlyTRY,
-                                            usdTry: effectiveUsdTry, generatedAt: .now))
+        SharedStore.write(DashboardSnapshot(rows: rows, exchangeRates: effectiveRates,
+                                            secondaryCurrency: secondaryCurrency, generatedAt: .now))
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -245,6 +270,6 @@ final class AppState {
             guard sub.price > 0, let date = sub.upcomingRenewal() else { return nil }
             return (tool, date, sub)
         }
-        Notifications.schedule(items, daysBefore: reminderDays, usdTry: effectiveUsdTry)
+        Notifications.schedule(items, daysBefore: reminderDays, rates: effectiveRates, secondaryCurrency: secondaryCurrency)
     }
 }
