@@ -76,11 +76,15 @@ struct MenuPanel: View {
 
     // MARK: Footer
 
-    /// Settings and Quit live in the menu bar item's right-click menu.
     private var footer: some View {
         HStack {
             RefreshButton()
             Spacer()
+            Button {
+                openSettings(nil)
+            } label: {
+                Label("Settings…", systemImage: "gearshape")
+            }
         }
         .buttonStyle(.borderless)
         .font(.system(size: 12))
