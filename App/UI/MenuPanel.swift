@@ -99,15 +99,20 @@ private struct RefreshButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let busy = !state.refreshing.isEmpty
+        let busy = state.isRefreshingAll || !state.refreshing.isEmpty
         Button {
             Task { await state.refreshAll() }
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: "arrow.clockwise")
-                    .rotationEffect(.degrees(busy && !reduceMotion ? 360 : 0))
-                    .animation(busy && !reduceMotion ? .linear(duration: 0.9).repeatForever(autoreverses: false) : .default,
-                               value: busy)
+                Group {
+                    if busy && !reduceMotion {
+                        ProgressView().controlSize(.mini)
+                    } else {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                }
+                .frame(width: 16, height: 16)
+                .accessibilityHidden(true)
                 Group {
                     if busy {
                         Text("Refreshing…")

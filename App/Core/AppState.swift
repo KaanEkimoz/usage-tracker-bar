@@ -13,6 +13,7 @@ final class AppState {
     var subscriptions: [ToolID: Subscription] { didSet { persistSubscriptions() } }
     var usage: [ToolID: ToolUsage] = [:]
     var refreshing: Set<ToolID> = []
+    private(set) var isRefreshingAll = false
     var usdTry: Double { didSet { defaults.set(usdTry, forKey: Keys.usdTry) } }
     var usdTryUpdatedAt: Date?
     var manualUsdTry: Double? { didSet { defaults.set(manualUsdTry, forKey: Keys.manualUsdTry) } }
@@ -175,6 +176,9 @@ final class AppState {
     }
 
     func refreshAll() async {
+        guard !isRefreshingAll else { return }
+        isRefreshingAll = true
+        defer { isRefreshingAll = false }
         async let fx: Void = refreshRate()
         await withTaskGroup(of: Void.self) { group in
             for tool in enabledTools where binding(tool).usageMode == .automatic && tool.supportsAutoFetch {
