@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// Antigravity quota via its local language server (Connect JSON over https://127.0.0.1).
@@ -11,28 +12,26 @@ struct AntigravityProvider: UsageProvider {
         "ideName": "antigravity", "extensionName": "antigravity", "ideVersion": "unknown", "locale": "en",
     ]]
 
-    struct Server { let pid: Int; let csrf: String; let ports: [Int] }
+    struct Server { let csrf: String; let ports: [Int] }
 
     func fetch() async throws -> ToolUsage {
-        guard let server = Self.discover() else {
-            throw ProviderError(String(localized: "Antigravity isn't running. Its quota is read automatically when the app is open."))
-        }
+        let server = try Self.discover()
 
         var lastError: Error = ProviderError(String(localized: "Couldn't find Antigravity's port"))
         for port in server.ports {
+            let status = try? await Self.post(Self.statusPath, body: Self.metadata, port: port, csrf: server.csrf)
+            let plan = Self.plan(from: status)
             do {
-                let status = try? await Self.post(Self.statusPath, body: Self.metadata, port: port, csrf: server.csrf)
-                let plan = Self.plan(from: status)
-                if let summary = try? await Self.post(Self.summaryPath, body: ["forceRefresh": true], port: port, csrf: server.csrf),
-                   let windows = Self.summaryWindows(summary), !windows.isEmpty {
-                    return ToolUsage(windows: windows, detectedPlan: plan)
-                }
-                if let status, let windows = Self.modelWindows(status), !windows.isEmpty {
+                let summary = try await Self.post(Self.summaryPath, body: ["forceRefresh": true], port: port, csrf: server.csrf)
+                if let windows = Self.summaryWindows(summary), !windows.isEmpty {
                     return ToolUsage(windows: windows, detectedPlan: plan)
                 }
                 lastError = ProviderError(String(localized: "Antigravity returned no quota data"))
             } catch {
                 lastError = error
+            }
+            if let status, let windows = Self.modelWindows(status), !windows.isEmpty {
+                return ToolUsage(windows: windows, detectedPlan: plan)
             }
         }
         throw lastError
@@ -40,23 +39,36 @@ struct AntigravityProvider: UsageProvider {
 
     // MARK: Discovery
 
-    static func discover() -> Server? {
-        guard let ps = Shell.run("/bin/ps", ["-ax", "-o", "pid=,command="]) else { return nil }
+    static func discover() throws -> Server {
         let serverRegex = try! NSRegularExpression(pattern: #"(^|[/\\])language(?:_|-)server(?:[_-][a-z0-9]+)*(?:\.exe)?(\s|$)"#)
+        let ps = Shell.run("/bin/ps", ["-axww", "-o", "pid=,command="]) ?? ""
+        var foundServer = false
+        var foundCredential = false
         for line in ps.split(separator: "\n") {
             let text = String(line).trimmingCharacters(in: .whitespaces)
             let lower = text.lowercased()
             guard serverRegex.firstMatch(in: lower, range: NSRange(lower.startIndex..., in: lower)) != nil,
                   lower.contains("antigravity.app/") || lower.contains("/antigravity/")
                   || (lower.contains("--app_data_dir") && lower.contains("antigravity")) else { continue }
-            guard let pidString = text.split(separator: " ").first, let pid = Int(pidString),
-                  let csrf = flag("--csrf_token", in: text) else { continue }
-            var ports: [Int] = []
-            if let p = flag("--https_server_port", in: text).flatMap(Int.init) { ports.append(p) }
-            for p in listeningPorts(pid: pid) where !ports.contains(p) { ports.append(p) }
-            if !ports.isEmpty { return Server(pid: pid, csrf: csrf, ports: ports) }
+            guard let pidString = text.split(separator: " ").first, let pid = Int32(pidString) else { continue }
+            foundServer = true
+            guard let csrf = flag("--csrf_token", in: text) ?? desktopCSRFToken(pid: pid) else { continue }
+            foundCredential = true
+            var ports = listeningPorts(pid: pid)
+            if let preferredPort = flag("--https_server_port", in: text).flatMap(Int.init),
+               let index = ports.firstIndex(of: preferredPort) {
+                ports.remove(at: index)
+                ports.insert(preferredPort, at: 0)
+            }
+            if !ports.isEmpty { return Server(csrf: csrf, ports: ports) }
         }
-        return nil
+        if foundCredential {
+            throw ProviderError(String(localized: "Couldn't find Antigravity's port"))
+        }
+        if foundServer {
+            throw ProviderError(String(localized: "Couldn't authenticate with Antigravity's local server. Try reopening Antigravity."))
+        }
+        throw ProviderError(String(localized: "Antigravity isn't running. Its quota is read automatically when the app is open."))
     }
 
     static func flag(_ name: String, in command: String) -> String? {
@@ -67,12 +79,63 @@ struct AntigravityProvider: UsageProvider {
         return String(command[r])
     }
 
-    static func listeningPorts(pid: Int) -> [Int] {
+    static func listeningPorts(pid: Int32) -> [Int] {
         guard let out = Shell.run("/usr/sbin/lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-a", "-p", "\(pid)"]) else { return [] }
         let re = try! NSRegularExpression(pattern: #":(\d+)\s+\(LISTEN\)"#)
         return re.matches(in: out, range: NSRange(out.startIndex..., in: out)).compactMap {
             Range($0.range(at: 1), in: out).flatMap { Int(out[$0]) }
         }
+    }
+
+    /// New desktop launchers pass the local quota credential in the environment.
+    /// Adapted from CodexBar's AntigravityStatusProbe+DesktopAuth.swift (MIT).
+    private static func desktopCSRFToken(pid: Int32) -> String? {
+        guard let before = desktopProcess(pid: pid), let token = processEnvironmentToken(pid: pid),
+              let after = desktopProcess(pid: pid), after.path == before.path,
+              after.info.pbi_start_tvsec == before.info.pbi_start_tvsec,
+              after.info.pbi_start_tvusec == before.info.pbi_start_tvusec else { return nil }
+        return token
+    }
+
+    private static func desktopProcess(pid: Int32) -> (path: String, info: proc_bsdinfo)? {
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size,
+              info.pbi_uid == geteuid() else { return nil }
+        var pathBytes = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
+        guard proc_pidpath(pid, &pathBytes, UInt32(pathBytes.count)) > 0 else { return nil }
+        let path = String(cString: pathBytes)
+        guard path.lowercased().contains("/antigravity.app/contents/resources/bin/language_server") else { return nil }
+        return (path, info)
+    }
+
+    private static func processEnvironmentToken(pid: Int32) -> String? {
+        var mib = [CTL_KERN, KERN_PROCARGS2, pid]
+        var size = 0
+        let countSize = MemoryLayout<Int32>.size
+        guard sysctl(&mib, 3, nil, &size, nil, 0) == 0, (countSize...1_048_576).contains(size) else { return nil }
+        var bytes = [UInt8](repeating: 0, count: size)
+        guard sysctl(&mib, 3, &bytes, &size, nil, 0) == 0, size >= countSize else { return nil }
+        let argc = Int(bytes.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) })
+        let records = bytes[countSize..<size]
+        // Darwin returns argc, a NUL-terminated executable path, padding, argv, then envp.
+        guard (1...records.count).contains(argc), let pathEnd = records.firstIndex(of: 0),
+              let argsStart = records[(pathEnd + 1)...].firstIndex(where: { $0 != 0 }) else { return nil }
+        var offset = argsStart
+        for _ in 0..<argc {
+            guard let end = records[offset...].firstIndex(of: 0) else { return nil }
+            offset = end + 1
+        }
+        let key = Array("ANTIGRAVITY_SERVER_CSRF_TOKEN=".utf8)
+        while offset < size, bytes[offset] != 0 {
+            guard let end = records[offset...].firstIndex(of: 0) else { return nil }
+            let entry = records[offset..<end]
+            if entry.starts(with: key), entry.count > key.count {
+                return String(bytes: entry.dropFirst(key.count), encoding: .utf8)
+            }
+            offset = end + 1
+        }
+        return nil
     }
 
     // MARK: Requests
@@ -140,6 +203,11 @@ struct AntigravityProvider: UsageProvider {
 /// Accepts the language server's self-signed certificate, for 127.0.0.1 only.
 final class LocalhostTrust: NSObject, URLSessionDelegate, @unchecked Sendable {
     static let session = URLSession(configuration: .ephemeral, delegate: LocalhostTrust(), delegateQueue: nil)
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
 
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
                     completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {

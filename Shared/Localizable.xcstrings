@@ -471,6 +471,16 @@
         }
       }
     },
+    "Couldn't authenticate with Antigravity's local server. Try reopening Antigravity.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity’nin yerel sunucusunda kimlik doğrulanamadı. Antigravity’yi kapatıp açmayı deneyin."
+          }
+        }
+      }
+    },
     "Couldn't find Antigravity's port": {
       "localizations": {
         "tr": {
