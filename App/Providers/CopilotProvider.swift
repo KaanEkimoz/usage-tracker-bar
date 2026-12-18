@@ -40,7 +40,11 @@ struct CopilotProvider: UsageProvider {
                      ("completions", String(localized: "Completions"))]
         for (key, label) in lanes {
             guard let s = snapshots.dict(key), let used = Self.usedPercent(s) else { continue }
-            windows.append(UsageWindow(label: label, usedPercent: used, resetsAt: reset))
+            let quotaLabel = key == "premium_interactions" && (s["token_based_billing"] as? Bool) == true
+                ? String(localized: "AI Credits") : label
+            let quotaReset = DateParse.iso(s.string("quota_reset_at"))
+                ?? DateParse.unixSeconds(s.double("quota_reset_at")) ?? reset
+            windows.append(UsageWindow(label: quotaLabel, usedPercent: used, resetsAt: quotaReset))
         }
         let plan = Self.planName(sku: root.string("access_type_sku"), plan: root.string("copilot_plan"))
         if windows.isEmpty {

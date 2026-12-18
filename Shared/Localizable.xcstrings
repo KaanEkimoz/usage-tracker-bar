@@ -201,6 +201,16 @@
         }
       }
     },
+    "AI Credits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Kredileri"
+          }
+        }
+      }
+    },
     "AI Subscriptions": {
       "localizations": {
         "tr": {
