@@ -1041,12 +1041,12 @@
         }
       }
     },
-    "No GitHub sign-in. Sign in with GitHub in Settings, or run `gh auth login`.": {
+    "Sign in with GitHub in Settings to see your Copilot quota.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub girişi yok. Ayarlar'da GitHub ile giriş yap ya da `gh auth login` çalıştır."
+            "value": "Copilot kotanı görmek için Ayarlar’da GitHub ile giriş yap."
           }
         }
       }
@@ -1361,12 +1361,12 @@
         }
       }
     },
-    "Reads your monthly Copilot quota from GitHub. Uses the GitHub CLI sign-in (`gh auth login`) automatically, or sign in with GitHub here.": {
+    "Reads your GitHub account’s monthly Copilot quota in the background.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aylık Copilot kotanı GitHub'dan okur. GitHub CLI girişini (`gh auth login`) kendiliğinden kullanır ya da buradan GitHub ile giriş yapabilirsin."
+            "value": "GitHub hesabındaki aylık Copilot kotasını arka planda okur."
           }
         }
       }
@@ -1909,12 +1909,12 @@
         }
       }
     },
-    "Using your GitHub CLI sign-in": {
+    "Using your existing GitHub sign-in": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub CLI girişin kullanılıyor"
+            "value": "Mevcut GitHub oturumun kullanılıyor"
           }
         }
       }

@@ -11,7 +11,7 @@ struct CopilotProvider: UsageProvider {
 
     func fetch() async throws -> ToolUsage {
         guard let token = Self.token() else {
-            throw ProviderError(String(localized: "No GitHub sign-in. Sign in with GitHub in Settings, or run `gh auth login`."))
+            throw ProviderError(String(localized: "Sign in with GitHub in Settings to see your Copilot quota."))
         }
         var req = URLRequest(url: Self.usageURL)
         // The GitHub OAuth token goes straight to this endpoint (not a Copilot session token).

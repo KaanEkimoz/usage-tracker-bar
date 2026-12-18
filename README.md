@@ -44,7 +44,7 @@ The app reads quotas from provider sessions, APIs, or local apps. Prices and ren
 | --- | --- |
 | Claude | Claude Code sign-in |
 | ChatGPT / Codex | Codex CLI sign-in |
-| GitHub Copilot | Monthly quota, including eligible Copilot CLI usage, via GitHub CLI or GitHub sign-in from Settings |
+| GitHub Copilot | Monthly quota from your GitHub account |
 | Gemini | Gemini CLI, when the account reports quota |
 | Antigravity | Local language server while Antigravity is running |
 | Grok | xAI sign-in, Grok CLI, or a token |

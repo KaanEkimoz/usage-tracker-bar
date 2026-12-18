@@ -290,7 +290,7 @@ struct ToolSettings: View {
             }
         } else {
             if ghCLI {
-                Label("Using your GitHub CLI sign-in", systemImage: "terminal")
+                Label("Using your existing GitHub sign-in", systemImage: "checkmark.circle.fill")
             }
             HStack {
                 Button(ghCLI ? "Sign in with another account…" : "Sign in with GitHub…") {
@@ -426,7 +426,7 @@ struct ToolSettings: View {
         case .gemini: String(localized: "Uses the Gemini CLI sign-in (~/.gemini/oauth_creds.json). Google may no longer report this quota for personal accounts; switch to Manual if so.")
         case .antigravity: String(localized: "Reads model quotas from Antigravity's local language server while the app is open.")
         case .grok: String(localized: "Sign in with your xAI account in the browser. Alternatively, uses ~/.grok/auth.json from `grok login` or a pasted token.")
-        case .copilot: String(localized: "Reads your monthly Copilot quota from GitHub. Uses the GitHub CLI sign-in (`gh auth login`) automatically, or sign in with GitHub here.")
+        case .copilot: String(localized: "Reads your GitHub account’s monthly Copilot quota in the background.")
         case .elevenlabs: String(localized: "Reads character credits with your ElevenLabs API key. The key is stored in the Keychain.")
         case .higgsfield, .flow: ""
         case .meshy: String(localized: "Reads remaining credits with your Meshy API key. The key is stored in the Keychain. Enter your monthly credits to see a percentage.")
