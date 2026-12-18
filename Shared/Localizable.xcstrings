@@ -541,6 +541,16 @@
         }
       }
     },
+    "Couldn't read Antigravity quota. Check your Antigravity sign-in.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity kotası okunamadı. Antigravity oturumunu kontrol et."
+          }
+        }
+      }
+    },
     "Couldn't read the Antigravity response": {
       "localizations": {
         "tr": {
@@ -1321,12 +1331,12 @@
         }
       }
     },
-    "Reads model quotas from Antigravity's local language server while the app is open.": {
+    "Reads Antigravity model quotas from the app or your existing Antigravity sign-in.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antigravity açıkken yerel dil sunucusundan model kotaları okunur."
+            "value": "Antigravity model kotalarını uygulamadan veya mevcut Antigravity oturumundan okur."
           }
         }
       }

@@ -46,7 +46,7 @@ The app reads quotas from provider sessions, APIs, or local apps. Prices and ren
 | ChatGPT / Codex | Codex CLI sign-in |
 | GitHub Copilot | Monthly quota from your GitHub account |
 | Gemini | Gemini CLI, when the account reports quota |
-| Antigravity | Local language server while Antigravity is running |
+| Antigravity | Local language server or a signed-in Antigravity CLI (1.5.22+) while the desktop app is closed |
 | Grok | xAI sign-in, Grok CLI, or a token |
 | ElevenLabs | API key with `user_read` permission |
 | Meshy | API key for credit balance |

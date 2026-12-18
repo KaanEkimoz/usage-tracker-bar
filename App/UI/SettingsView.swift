@@ -424,7 +424,7 @@ struct ToolSettings: View {
         case .claude: String(localized: "Reads your Claude Code sign-in from the Keychain (5-hour and weekly limits).")
         case .codex: String(localized: "Reads your ChatGPT account's Codex limits via ~/.codex/auth.json.")
         case .gemini: String(localized: "Uses the Gemini CLI sign-in (~/.gemini/oauth_creds.json). Google may no longer report this quota for personal accounts; switch to Manual if so.")
-        case .antigravity: String(localized: "Reads model quotas from Antigravity's local language server while the app is open.")
+        case .antigravity: String(localized: "Reads Antigravity model quotas from the app or your existing Antigravity sign-in.")
         case .grok: String(localized: "Sign in with your xAI account in the browser. Alternatively, uses ~/.grok/auth.json from `grok login` or a pasted token.")
         case .copilot: String(localized: "Reads your GitHub account’s monthly Copilot quota in the background.")
         case .elevenlabs: String(localized: "Reads character credits with your ElevenLabs API key. The key is stored in the Keychain.")

@@ -106,8 +106,9 @@ enum Shell {
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = args
         let out = Pipe()
+        process.standardInput = FileHandle.nullDevice
         process.standardOutput = out
-        process.standardError = Pipe()
+        process.standardError = FileHandle.nullDevice
         do { try process.run() } catch { return nil }
         // Drain stdout concurrently: large output (e.g. `ps`) would otherwise fill the pipe and block.
         let box = DataBox()

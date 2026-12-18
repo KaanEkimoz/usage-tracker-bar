@@ -1,9 +1,9 @@
 import Darwin
 import Foundation
 
-/// Antigravity quota via its local language server (Connect JSON over https://127.0.0.1).
+/// Antigravity quota via its local language server or standalone usage command.
 /// Ported from CodexBar: AntigravityStatusProbe.swift, AntigravityQuotaSummaryParser.swift,
-/// AntigravityLocalhostSession.swift. Works while Antigravity is running.
+/// AntigravityLocalhostSession.swift.
 struct AntigravityProvider: UsageProvider {
     let tool = ToolID.antigravity
     static let summaryPath = "/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary"
@@ -15,8 +15,36 @@ struct AntigravityProvider: UsageProvider {
     struct Server { let csrf: String; let ports: [Int] }
 
     func fetch() async throws -> ToolUsage {
-        let server = try Self.discover()
+        do {
+            return try await Self.fetchDesktop()
+        } catch {
+            try Task.checkCancellation()
+            guard let binary = Self.usageCLI() else { throw error }
+            guard let output = Shell.run(binary, ["usage", "--json"], timeout: 20),
+                  let data = output.data(using: .utf8),
+                  let report = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                  report.string("status") == "SUCCESS",
+                  let command = report.dict("command"), command.string("name") == "usage",
+                  let payload = command.dict("data"),
+                  let windows = Self.summaryWindows(payload), !windows.isEmpty else {
+                throw ProviderError(String(localized: "Couldn't read Antigravity quota. Check your Antigravity sign-in."))
+            }
+            return ToolUsage(windows: windows)
+        }
+    }
 
+    private static func usageCLI() -> String? {
+        let paths = [Home.file(".local/bin/agy").path, "/opt/homebrew/bin/agy", "/usr/local/bin/agy"]
+        guard let binary = paths.first(where: FileManager.default.isExecutableFile(atPath:)),
+              let version = Shell.run(binary, ["--version"], timeout: 3)?
+                .trimmingCharacters(in: .whitespacesAndNewlines).split(separator: ".").compactMap({ Int($0) }),
+              version.count >= 3,
+              !version.lexicographicallyPrecedes([1, 5, 22]) else { return nil }
+        return binary
+    }
+
+    private static func fetchDesktop() async throws -> ToolUsage {
+        let server = try Self.discover()
         var lastError: Error = ProviderError(String(localized: "Couldn't find Antigravity's port"))
         for port in server.ports {
             let status = try? await Self.post(Self.statusPath, body: Self.metadata, port: port, csrf: server.csrf)
@@ -159,7 +187,7 @@ struct AntigravityProvider: UsageProvider {
     // MARK: Parsing
 
     static func fraction(_ bucket: [String: Any]) -> Double? {
-        if let f = bucket.double("remainingFraction") { return f }
+        if let f = bucket.double("remainingFraction") ?? bucket.double("remaining_fraction") { return f }
         if let r = bucket.dict("remaining"), let f = r.double("remainingFraction") { return f }
         if let r = bucket.dict("remaining"), r.string("case") == "remainingFraction" { return r.double("value") }
         return nil
@@ -182,7 +210,8 @@ struct AntigravityProvider: UsageProvider {
             }
             func window(_ name: String, _ bucket: [String: Any], _ fraction: Double) -> UsageWindow {
                 UsageWindow(label: name, usedPercent: (1 - fraction) * 100,
-                            resetsAt: DateParse.iso(bucket.string("resetTime") ?? bucket["resetTime"].map { "\($0)" }),
+                            resetsAt: DateParse.iso(bucket.string("resetTime") ?? bucket.string("reset_time")
+                                ?? bucket["resetTime"].map { "\($0)" }),
                             isWeekly: isWeekly(bucket))
             }
             windows.append(window(name, bucket, f))
