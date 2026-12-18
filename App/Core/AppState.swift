@@ -31,6 +31,12 @@ final class AppState {
             publish()
         }
     }
+    var showWeeklySummary = UserDefaults.standard.object(forKey: "showWeeklySummary") as? Bool ?? true {
+        didSet { defaults.set(showWeeklySummary, forKey: "showWeeklySummary") }
+    }
+    var weeklyReminders = UserDefaults.standard.object(forKey: "weeklyReminders") as? Bool ?? true {
+        didSet { defaults.set(weeklyReminders, forKey: "weeklyReminders") }
+    }
     var reminderDays: Int { didSet { defaults.set(reminderDays, forKey: Keys.reminderDays); scheduleReminders() } }
     /// User-chosen display order (Settings sidebar); drives the panel and the widget.
     var toolOrder: [ToolID] {
@@ -160,7 +166,7 @@ final class AppState {
         if let windows = u?.windows {
             u?.windows = windows.map { w in
                 guard let reset = w.resetsAt, reset < .now else { return w }
-                return UsageWindow(label: w.label, usedPercent: 0, resetsAt: nil)
+                return UsageWindow(label: w.label, usedPercent: 0, resetsAt: nil, isWeekly: w.isWeekly)
             }
         }
         return u
@@ -214,6 +220,15 @@ final class AppState {
         await fx
         lastRefresh = .now
         publish()
+        if weeklyReminders {
+            let candidates = enabledTools.compactMap { tool -> (ToolID, UsageWindow)? in
+                guard let result = displayUsage(tool), result.error == nil,
+                      result.fetchedAt > .now.addingTimeInterval(-30 * 60),
+                      let window = result.weeklyWindow else { return nil }
+                return (tool, window)
+            }
+            await Notifications.remindAboutWeeklyQuota(candidates)
+        }
     }
 
     func refresh(_ tool: ToolID) async {

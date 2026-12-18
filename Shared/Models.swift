@@ -196,6 +196,7 @@ struct UsageWindow: Codable, Equatable, Sendable, Identifiable {
     var label: String
     var usedPercent: Double
     var resetsAt: Date?
+    var isWeekly: Bool? = nil
     var id: String { label }
 
     var remainingPercent: Double { max(0, min(100, 100 - usedPercent)) }
@@ -220,6 +221,12 @@ struct ToolUsage: Codable, Equatable, Sendable {
     var fetchedAt: Date = .now
     var error: String?
     var isManual = false
+
+    var weeklyWindow: UsageWindow? {
+        let weekly = windows.filter { $0.isWeekly == true && $0.usedPercent.isFinite }
+        return weekly.first { $0.label == WindowLabel.weekly }
+            ?? weekly.max { $0.usedPercent < $1.usedPercent }
+    }
 
     /// The most constrained window drives the headline percent.
     var primaryUsedPercent: Double? {

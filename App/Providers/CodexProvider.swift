@@ -59,7 +59,8 @@ struct CodexProvider: UsageProvider {
                 default: minutes >= 1440 ? WindowLabel.days(Int(minutes / 1440)) : WindowLabel.hours(Int(minutes / 60))
                 }
                 windows.append(UsageWindow(label: label, usedPercent: used,
-                                           resetsAt: DateParse.unixSeconds(w.double("reset_at"))))
+                                           resetsAt: DateParse.unixSeconds(w.double("reset_at")),
+                                           isWeekly: (9000...11000).contains(minutes)))
             }
         }
         windows.sort { ($0.label == WindowLabel.fiveHour ? 0 : 1) < ($1.label == WindowLabel.fiveHour ? 0 : 1) }

@@ -9,6 +9,45 @@ enum Notifications {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
+    @MainActor
+    static func remindAboutWeeklyQuota(_ candidates: [(ToolID, UsageWindow)]) async {
+        let now = Date.now
+        let hour = Calendar.current.component(.hour, from: now)
+        let defaults = UserDefaults.standard
+        let key = "lastWeeklyQuotaReminder"
+        let week: TimeInterval = 7 * 86400
+        guard (10..<20).contains(hour),
+              now.timeIntervalSince(defaults.object(forKey: key) as? Date ?? .distantPast) >= week else { return }
+        let eligible = candidates.compactMap { tool, window -> (ToolID, UsageWindow, Date)? in
+            guard let reset = window.resetsAt else { return nil }
+            let remaining = reset.timeIntervalSince(now)
+            guard (0 < remaining && remaining <= 3 * 86400),
+                  (0...100).contains(window.usedPercent) else { return nil }
+            // Compare with an even seven-day pace. A one-day gap leaves room for bursts of usage.
+            let expected = 100 * (1 - remaining / week)
+            guard expected - window.usedPercent >= 100.0 / 7 else { return nil }
+            return (tool, window, reset)
+        }
+        guard let (tool, window, reset) = eligible.min(by: { $0.2 < $1.2 }) else { return }
+        let center = UNUserNotificationCenter.current()
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional,
+              defaults.object(forKey: "weeklyReminders") as? Bool != false else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "\(tool.displayName) weekly quota")
+        let remaining = Fmt.percent(window.remainingPercent)
+        let timeLeft = Fmt.countdown(to: reset, now: now)
+        content.body = String(localized: "\(remaining) left. You still have \(timeLeft) to use it.")
+        let request = UNNotificationRequest(identifier: "weekly-quota", content: content, trigger: nil)
+        do {
+            try await center.add(request)
+            defaults.set(now, forKey: key)
+        } catch {
+            // Retry on a later refresh if macOS didn't accept the request.
+        }
+    }
+
     static func schedule(_ items: [(ToolID, Date, Subscription)], daysBefore: Int,
                          rates: ExchangeRates, secondaryCurrency: Currency) {
         let center = UNUserNotificationCenter.current()

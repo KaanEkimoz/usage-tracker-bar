@@ -456,9 +456,11 @@ struct GeneralSettings: View {
                 Button("Update rate now") { Task { await state.refreshRate(); state.publish() } }
             }
             Section("Notifications") {
+                Toggle("Weekly quota reminders", isOn: $state.weeklyReminders)
                 Stepper("Remind me \(state.reminderDays) days before renewal", value: $state.reminderDays, in: 0...14)
             }
             Section("App") {
+                Toggle("Show weekly usage at the top of the panel", isOn: $state.showWeeklySummary)
                 Toggle("Open at login", isOn: Binding(
                     get: { state.opensAtLogin },
                     set: { state.setOpensAtLogin($0) }))

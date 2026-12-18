@@ -34,6 +34,16 @@
         }
       }
     },
+    "%@ left. You still have %@ to use it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kotanın %1$@ kadarı duruyor. Kullanmak için %2$@ var."
+          }
+        }
+      }
+    },
     "%@ renews %@ on %@: %@%@": {
       "localizations": {
         "tr": {
@@ -64,8 +74,28 @@
         }
       }
     },
+    "%@ weekly quota": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ haftalık kotası"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "shouldTranslate": false
+    },
+    "%@ · Weekly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Haftalık"
+          }
+        }
+      }
     },
     "%@ · used": {
       "localizations": {
@@ -1091,6 +1121,16 @@
         }
       }
     },
+    "No weekly data": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık kota verisi yok"
+          }
+        }
+      }
+    },
     "Not connected": {
       "localizations": {
         "tr": {
@@ -1499,6 +1539,16 @@
         }
       }
     },
+    "Show weekly usage at the top of the panel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panelin üstünde haftalık kullanımı göster"
+          }
+        }
+      }
+    },
     "Sign Out": {
       "localizations": {
         "tr": {
@@ -1895,6 +1945,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Haftalık %@"
+          }
+        }
+      }
+    },
+    "Weekly quota reminders": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık kota hatırlatmaları"
           }
         }
       }

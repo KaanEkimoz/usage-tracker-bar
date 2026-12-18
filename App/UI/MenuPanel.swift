@@ -10,6 +10,26 @@ struct MenuPanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if state.showWeeklySummary, let tool = state.enabledTools.first {
+                HStack(spacing: 8) {
+                    ToolTile(tool: tool, size: 18)
+                    Text("\(tool.displayName) · Weekly")
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    if state.binding(tool).usageMode == .automatic,
+                       let window = state.usage[tool]?.weeklyWindow,
+                       (window.resetsAt ?? .distantFuture) > .now {
+                        Text("\(Fmt.percent(min(100, max(0, window.usedPercent)))) used")
+                            .monospacedDigit()
+                    } else {
+                        Text("No weekly data")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .font(.system(size: 11, weight: .medium))
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+            }
             header
                 .padding(.horizontal, 16)
                 .padding(.top, 14)

@@ -48,7 +48,8 @@ struct ClaudeProvider: UsageProvider {
         ]
         for (key, label) in names {
             guard let w = json.dict(key), let used = w.double("utilization") else { continue }
-            windows.append(UsageWindow(label: label, usedPercent: used, resetsAt: DateParse.iso(w.string("resets_at"))))
+            windows.append(UsageWindow(label: label, usedPercent: used, resetsAt: DateParse.iso(w.string("resets_at")),
+                                       isWeekly: key.hasPrefix("seven_day")))
         }
         if windows.isEmpty { throw ProviderError(String(localized: "Claude returned no usage data")) }
         return ToolUsage(windows: windows, detectedPlan: creds.plan)

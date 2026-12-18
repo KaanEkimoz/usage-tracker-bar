@@ -169,16 +169,28 @@ struct AntigravityProvider: UsageProvider {
         let payload = json.dict("response") ?? json.dict("summary") ?? json
         guard let groups = payload.array("groups") else { return nil }
         var windows: [UsageWindow] = []
+        var extraWeekly: [UsageWindow] = []
         for group in groups {
             let name = group.string("displayName") ?? group.string("name") ?? String(localized: "Quota")
             let buckets = (group.array("buckets") ?? []).filter { ($0["disabled"] as? Bool) != true }
             // The tightest bucket of each group represents it.
             let pairs = buckets.compactMap { b in fraction(b).map { (b, $0) } }
             guard let (bucket, f) = pairs.min(by: { $0.1 < $1.1 }) else { continue }
-            windows.append(UsageWindow(label: name, usedPercent: (1 - f) * 100,
-                                       resetsAt: DateParse.iso(bucket.string("resetTime") ?? (bucket["resetTime"].map { "\($0)" }))))
+            func isWeekly(_ bucket: [String: Any]) -> Bool {
+                let id = bucket.string("bucketId") ?? bucket.string("id") ?? ""
+                return bucket.string("window")?.lowercased() == "weekly" || id.lowercased().hasSuffix("-weekly")
+            }
+            func window(_ name: String, _ bucket: [String: Any], _ fraction: Double) -> UsageWindow {
+                UsageWindow(label: name, usedPercent: (1 - fraction) * 100,
+                            resetsAt: DateParse.iso(bucket.string("resetTime") ?? bucket["resetTime"].map { "\($0)" }),
+                            isWeekly: isWeekly(bucket))
+            }
+            windows.append(window(name, bucket, f))
+            if !isWeekly(bucket), let (weekly, fraction) = pairs.filter({ isWeekly($0.0) }).min(by: { $0.1 < $1.1 }) {
+                extraWeekly.append(window(WindowLabel.weekly(name), weekly, fraction))
+            }
         }
-        return windows
+        return windows + extraWeekly
     }
 
     static func modelWindows(_ json: [String: Any]) -> [UsageWindow]? {

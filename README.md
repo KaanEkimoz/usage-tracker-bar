@@ -27,6 +27,7 @@ The v0.1.1 download appears as **Usage Tracker** in Applications. If you are on 
 - **Usage at a glance.** See which limits are closest, when they reset, and how many credits are left.
 - **One monthly total in USD.** See a rounded equivalent in your preferred currency. Enter prices in USD, TRY, EUR, GBP, CAD, AUD, CHF, or JPY. Yearly plans count at their monthly equivalent.
 - **Renewal reminders.** Choose how many days in advance you want a notification.
+- **Weekly quota at a glance.** Show the first tracked tool’s weekly usage above the panel. A quiet reminder can flag unused quota in the final three days when your usage is behind its weekly pace.
 - **Desktop widget.** Add AI Subscriptions in small, medium, or large from the macOS widget gallery.
 - **Right-click shortcuts.** Open tool settings and account pages, manage Open at Login, and check for updates.
 - **Signed updates.** Check for Updates downloads and installs releases in the app via [Sparkle](https://sparkle-project.org).
@@ -43,7 +44,7 @@ The app reads quotas from provider sessions, APIs, or local apps. Prices and ren
 | --- | --- |
 | Claude | Claude Code sign-in |
 | ChatGPT / Codex | Codex CLI sign-in |
-| GitHub Copilot | GitHub CLI or GitHub sign-in from Settings |
+| GitHub Copilot | Monthly quota, including eligible Copilot CLI usage, via GitHub CLI or GitHub sign-in from Settings |
 | Gemini | Gemini CLI, when the account reports quota |
 | Antigravity | Local language server while Antigravity is running |
 | Grok | xAI sign-in, Grok CLI, or a token |
