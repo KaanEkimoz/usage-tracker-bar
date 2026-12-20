@@ -1599,12 +1599,12 @@
         }
       }
     },
-    "Sign in with your xAI account in the browser. Alternatively, uses ~/.grok/auth.json from `grok login` or a pasted token.": {
+    "Reads your Grok subscription quota in the background using your Grok Build sign-in. You can also sign in with xAI here.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarayıcıda xAI hesabınızla giriş yapın. Alternatif olarak `grok login` ile oluşan ~/.grok/auth.json ya da yapıştırılan token kullanılır."
+            "value": "Grok Build oturumuyla abonelik kotanı arka planda okur. Buradan xAI ile de giriş yapabilirsin."
           }
         }
       }

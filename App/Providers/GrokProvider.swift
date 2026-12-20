@@ -1,6 +1,6 @@
 import Foundation
 
-/// SuperGrok credit usage via the Grok CLI proxy.
+/// Subscription usage from Grok Build, with the legacy billing endpoint as a fallback.
 /// Ported from CodexBar: GrokAuth.swift, GrokCreditsProxyFetcher.swift, GrokPlan.swift.
 /// Token sources, in order: "Sign in with xAI" (XAIOAuth), a token pasted in Settings,
 /// $GROK_OAUTH_TOKEN, or ~/.grok/auth.json (`grok login`).
@@ -9,6 +9,34 @@ struct GrokProvider: UsageProvider {
     static let billingURL = URL(string: "https://cli-chat-proxy.grok.com/v1/billing?format=credits")!
 
     func fetch() async throws -> ToolUsage {
+        if let quota = Self.cliUsage() { return quota }
+        return try await fetchLegacyUsage()
+    }
+
+    private static func cliUsage() -> ToolUsage? {
+        let paths = [Home.file(".local/bin/grok").path, Home.file(".grok/bin/grok").path,
+                     "/opt/homebrew/bin/grok", "/usr/local/bin/grok"]
+        guard let binary = paths.first(where: FileManager.default.isExecutableFile(atPath:)),
+              let version = Shell.run(binary, ["--version"], timeout: 3),
+              let major = version.split(separator: " ").dropFirst().first?.split(separator: ".").first.flatMap({ Int($0) }),
+              major >= 2,
+              let output = Shell.run(binary, ["usage", "--json"], timeout: 20) else { return nil }
+        return parseCLIUsage(Data(output.utf8))
+    }
+
+    static func parseCLIUsage(_ data: Data) -> ToolUsage? {
+        guard let report = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              report.string("status") == "ok",
+              let used = report.double("usedPercent"), used.isFinite, used >= 0 else { return nil }
+        let weekly = report.string("period")?.lowercased() == "weekly"
+        let window = UsageWindow(label: weekly ? WindowLabel.weekly : String(localized: "Credits"),
+                                 usedPercent: min(used, 100),
+                                 resetsAt: DateParse.iso(report.string("resetsAt")),
+                                 isWeekly: weekly)
+        return ToolUsage(windows: [window], detectedPlan: report.string("plan"))
+    }
+
+    private func fetchLegacyUsage() async throws -> ToolUsage {
         let oauthToken: String?
         do {
             oauthToken = try await XAIOAuth.validAccessToken()
