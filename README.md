@@ -28,7 +28,7 @@ The v0.1.1 download appears as **Usage Tracker** in Applications. If you are on 
 - **One monthly total in USD.** See a rounded equivalent in your preferred currency. Enter prices in USD, TRY, EUR, GBP, CAD, AUD, CHF, or JPY. Yearly plans count at their monthly equivalent.
 - **Renewal reminders.** Choose how many days in advance you want a notification.
 - **Weekly quota at a glance.** Show the first tracked tool’s weekly usage above the panel. A quiet reminder can flag unused quota in the final three days when your usage is behind its weekly pace.
-- **Desktop widget.** Add AI Subscriptions in small, medium, or large from the macOS widget gallery.
+- **Desktop widget.** See the first enabled tool’s weekly quota above the small, medium, or large AI Subscriptions widget. Change the order in Settings.
 - **Right-click shortcuts.** Open tool settings and account pages, manage Open at Login, and check for updates.
 - **Signed updates.** Check for Updates downloads and installs releases in the app via [Sparkle](https://sparkle-project.org).
 - **English and Turkish.** The interface follows your Mac’s language.

@@ -8,7 +8,16 @@ struct DashboardWidgetView: View {
     let family: WidgetFamily
 
     var body: some View {
-        if snap.rows.isEmpty {
+        if let primary = snap.rows.first {
+            VStack(alignment: .leading, spacing: 7) {
+                PrimaryWeeklyLine(row: primary)
+                switch family {
+                case .systemSmall: SmallLayout(snap: snap)
+                case .systemLarge: LargeLayout(snap: snap)
+                default: MediumLayout(snap: snap)
+                }
+            }
+        } else {
             VStack(spacing: 6) {
                 Image(systemName: "gauge.with.dots.needle.50percent")
                     .font(.system(size: 22))
@@ -18,17 +27,37 @@ struct DashboardWidgetView: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            switch family {
-            case .systemSmall: SmallLayout(snap: snap)
-            case .systemLarge: LargeLayout(snap: snap)
-            default: MediumLayout(snap: snap)
-            }
         }
     }
 }
 
 // MARK: Pieces
+
+private struct PrimaryWeeklyLine: View {
+    let row: DashboardSnapshot.Row
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ToolTile(tool: row.tool, size: 14)
+            Text("\(row.tool.shortName) · Weekly")
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Spacer(minLength: 3)
+            if let weekly = row.usage?.weeklyWindow, weekly.resetsAt.map({ $0 > .now }) ?? true {
+                Text("\(Fmt.percent(weekly.usedPercent)) used")
+                    .monospacedDigit()
+                    .foregroundStyle(UsageLevel(used: weekly.usedPercent).textColor)
+                    .fixedSize()
+            } else {
+                Text("No weekly data")
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .font(.system(size: 10.5, weight: .semibold))
+    }
+}
 
 private struct TotalBlock: View {
     let snap: DashboardSnapshot
@@ -100,11 +129,12 @@ private struct ToolRing: View {
     }
 }
 
-/// Small widget only fits three: show the most-used ones, tightest first.
+/// The small widget prioritizes the tightest remaining tools after the featured one.
 private func ringRows(_ snap: DashboardSnapshot) -> [DashboardSnapshot.Row] {
-    let withUsage = snap.rows.filter { $0.usage?.primaryUsedPercent != nil }
+    let otherRows = snap.rows.dropFirst()
+    let withUsage = otherRows.filter { $0.usage?.primaryUsedPercent != nil }
         .sorted { ($0.usage?.primaryUsedPercent ?? 0) > ($1.usage?.primaryUsedPercent ?? 0) }
-    return withUsage + snap.rows.filter { $0.usage?.primaryUsedPercent == nil }
+    return withUsage + otherRows.filter { $0.usage?.primaryUsedPercent == nil }
 }
 
 // MARK: Layouts
@@ -114,15 +144,15 @@ private struct SmallLayout: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TotalBlock(snap: snap, size: 22)
-            Spacer(minLength: 6)
+            TotalBlock(snap: snap, size: 20)
+            Spacer(minLength: 3)
             HStack(spacing: 0) {
-                ForEach(ringRows(snap).prefix(3)) { row in
-                    ToolRing(row: row, diameter: 38)
+                ForEach(ringRows(snap).prefix(2)) { row in
+                    ToolRing(row: row, diameter: 34)
                         .frame(maxWidth: .infinity)
                 }
             }
-            Spacer(minLength: 6)
+            Spacer(minLength: 3)
             NextRenewalLine(snap: snap)
         }
     }
@@ -146,10 +176,10 @@ private struct MediumLayout: View {
             }
             .frame(width: 108, alignment: .leading)
 
-            let rows = Array(snap.rows.prefix(8))   // user order from Settings
+            let rows = Array(snap.rows.dropFirst().prefix(7))
             let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 4)
             LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(rows) { ToolRing(row: $0, diameter: 36) }
+                ForEach(rows) { ToolRing(row: $0, diameter: 32) }
             }
             .frame(maxHeight: .infinity, alignment: rows.count > 4 ? .top : .center)
         }
@@ -172,7 +202,7 @@ private struct LargeLayout: View {
                 }
             }
             VStack(spacing: 0) {
-                ForEach(Array(snap.rows.prefix(7).enumerated()), id: \.element.id) { index, row in
+                ForEach(Array(snap.rows.dropFirst().prefix(6).enumerated()), id: \.element.id) { index, row in
                     LargeRow(row: row)
                     if index < min(snap.rows.count, 7) - 1 {
                         Divider().padding(.leading, 34).opacity(0.6)
@@ -232,11 +262,16 @@ extension DashboardSnapshot {
                 usage: used.map { ToolUsage(windows: [UsageWindow(label: WindowLabel.fiveHour, usedPercent: $0,
                                                                    resetsAt: now.addingTimeInterval(5400))]) })
         }
-        return DashboardSnapshot(rows: [
+        var snapshot = DashboardSnapshot(rows: [
             row(.claude, "Max", 5070, 77, days: 6), row(.codex, "Plus", 1014, 12, days: 12),
             row(.gemini, "AI Pro", 720, nil, days: 20), row(.antigravity, "Google AI Pro", 0, 0, days: 20),
             row(.grok, "SuperGrok", 1520, 93, days: 2), row(.elevenlabs, "Creator", 1115, 41, days: 15),
             row(.higgsfield, "Pro", 1470, 55, days: 25),
         ], exchangeRates: ExchangeRates(perUSD: ["TRY": 50.7]), generatedAt: now)
+        snapshot.rows[0].usage?.windows.append(
+            UsageWindow(label: WindowLabel.weekly, usedPercent: 31,
+                        resetsAt: now.addingTimeInterval(3 * 86400), isWeekly: true)
+        )
+        return snapshot
     }
 }
