@@ -211,7 +211,9 @@ struct UsageWindow: Codable, Equatable, Sendable, Identifiable {
     var usedPercent: Double
     var resetsAt: Date?
     var isWeekly: Bool? = nil
-    var id: String { label }
+    var group: String? = nil
+    var id: String { qualifiedLabel }
+    var qualifiedLabel: String { group.map { "\($0) · \(label)" } ?? label }
 
     var remainingPercent: Double { max(0, min(100, 100 - usedPercent)) }
 }
@@ -238,7 +240,7 @@ struct ToolUsage: Codable, Equatable, Sendable {
 
     var weeklyWindow: UsageWindow? {
         let weekly = windows.filter { $0.isWeekly == true && $0.usedPercent.isFinite }
-        return weekly.first { $0.label == WindowLabel.weekly }
+        return weekly.first { $0.group == nil && $0.label == WindowLabel.weekly }
             ?? weekly.max { $0.usedPercent < $1.usedPercent }
     }
 
@@ -249,7 +251,7 @@ struct ToolUsage: Codable, Equatable, Sendable {
     }
 
     var primaryWindowLabel: String? {
-        windows.max(by: { $0.usedPercent < $1.usedPercent })?.label
+        windows.max(by: { $0.usedPercent < $1.usedPercent })?.qualifiedLabel
     }
 
     var primaryReset: Date? {

@@ -170,7 +170,10 @@ final class AppState {
         if let windows = u?.windows {
             u?.windows = windows.map { w in
                 guard let reset = w.resetsAt, reset < .now else { return w }
-                return UsageWindow(label: w.label, usedPercent: 0, resetsAt: nil, isWeekly: w.isWeekly)
+                var resetWindow = w
+                resetWindow.usedPercent = 0
+                resetWindow.resetsAt = nil
+                return resetWindow
             }
         }
         return u

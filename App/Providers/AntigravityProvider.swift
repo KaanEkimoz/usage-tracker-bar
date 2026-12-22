@@ -196,30 +196,33 @@ struct AntigravityProvider: UsageProvider {
     static func summaryWindows(_ json: [String: Any]) -> [UsageWindow]? {
         let payload = json.dict("response") ?? json.dict("summary") ?? json
         guard let groups = payload.array("groups") else { return nil }
-        var windows: [UsageWindow] = []
-        var extraWeekly: [UsageWindow] = []
-        for group in groups {
+        return groups.flatMap { group -> [UsageWindow] in
             let name = group.string("displayName") ?? group.string("name") ?? String(localized: "Quota")
             let buckets = (group.array("buckets") ?? []).filter { ($0["disabled"] as? Bool) != true }
-            // The tightest bucket of each group represents it.
-            let pairs = buckets.compactMap { b in fraction(b).map { (b, $0) } }
-            guard let (bucket, f) = pairs.min(by: { $0.1 < $1.1 }) else { continue }
-            func isWeekly(_ bucket: [String: Any]) -> Bool {
-                let id = bucket.string("bucketId") ?? bucket.string("id") ?? ""
-                return bucket.string("window")?.lowercased() == "weekly" || id.lowercased().hasSuffix("-weekly")
+            let pairs = buckets.compactMap { bucket -> (bucket: [String: Any], remaining: Double)? in
+                guard let remaining = fraction(bucket), (0...1).contains(remaining) else { return nil }
+                return (bucket, remaining)
             }
-            func window(_ name: String, _ bucket: [String: Any], _ fraction: Double) -> UsageWindow {
-                UsageWindow(label: name, usedPercent: (1 - fraction) * 100,
+            func window(_ label: String, _ bucket: [String: Any], _ fraction: Double,
+                        weekly: Bool = false, group: String? = nil) -> UsageWindow {
+                UsageWindow(label: label, usedPercent: (1 - fraction) * 100,
                             resetsAt: DateParse.iso(bucket.string("resetTime") ?? bucket.string("reset_time")
                                 ?? bucket["resetTime"].map { "\($0)" }),
-                            isWeekly: isWeekly(bucket))
+                            isWeekly: weekly, group: group)
             }
-            windows.append(window(name, bucket, f))
-            if !isWeekly(bucket), let (weekly, fraction) = pairs.filter({ isWeekly($0.0) }).min(by: { $0.1 < $1.1 }) {
-                extraWeekly.append(window(WindowLabel.weekly(name), weekly, fraction))
+            let known = [("5h", WindowLabel.fiveHour), ("weekly", WindowLabel.weekly)].compactMap { period, label -> UsageWindow? in
+                let matches = pairs.filter { pair in
+                    let bucket = pair.bucket
+                    let id = bucket.string("bucketId") ?? bucket.string("id") ?? ""
+                    return bucket.string("window")?.lowercased() == period || id.lowercased().hasSuffix("-\(period)")
+                }
+                guard let best = matches.min(by: { $0.remaining < $1.remaining }) else { return nil }
+                return window(label, best.bucket, best.remaining, weekly: period == "weekly", group: name)
             }
+            if !known.isEmpty { return known }
+            guard let best = pairs.min(by: { $0.remaining < $1.remaining }) else { return [] }
+            return [window(name, best.bucket, best.remaining)]
         }
-        return windows + extraWeekly
     }
 
     static func modelWindows(_ json: [String: Any]) -> [UsageWindow]? {

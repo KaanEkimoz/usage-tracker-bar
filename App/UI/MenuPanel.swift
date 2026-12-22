@@ -199,11 +199,11 @@ struct ToolRow: View {
     var body: some View {
         let sub = state.binding(tool)
         let usage = state.displayUsage(tool)
-        let windows = Array(usage?.windows.prefix(3) ?? [])
+        let windows = Array(usage?.windows.prefix(tool == .antigravity ? 4 : 3) ?? [])
         let headline = headlineUsed(usage)
         // Name the limit the big number belongs to, so "%12" can't be misread.
         let headlineLabel = windows.count > 1
-            ? windows.max(by: { $0.usedPercent < $1.usedPercent }).map { String(localized: "\($0.label) · used") } ?? String(localized: "used")
+            ? usage?.primaryWindowLabel.map { String(localized: "\($0) · used") } ?? String(localized: "used")
             : String(localized: "used")
 
         HStack(alignment: .top, spacing: 12) {
@@ -241,7 +241,8 @@ struct ToolRow: View {
                             Text(verbatim: headlineLabel)
                                 .font(.system(size: 10))
                                 .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.trailing)
                         }
                     } else if state.refreshing.contains(tool) {
                         ProgressView().controlSize(.small)
@@ -251,8 +252,17 @@ struct ToolRow: View {
                 }
 
                 if windows.count > 0 {
-                    VStack(spacing: 5) {
-                        ForEach(windows) { WindowLine(window: $0) }
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(Array(windows.enumerated()), id: \.element.id) { index, window in
+                            if let group = window.group, index == 0 || windows[index - 1].group != group {
+                                Text(verbatim: group)
+                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                                    .padding(.top, index == 0 ? 0 : 3)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            WindowLine(window: window)
+                        }
                     }
                 } else if let credits = usage?.credits {
                     CreditsLine(credits: credits)
