@@ -206,7 +206,20 @@ struct ToolSettings: View {
                     .pickerStyle(.segmented)
                 }
                 if sub.usageMode == .automatic && tool.supportsAutoFetch {
-                    Text(verbatim: sourceDescription).font(.caption).foregroundStyle(.secondary)
+                    if tool == .gemini {
+                        Toggle("Use Gemini app usage", isOn: Binding(
+                            get: { state.binding(.gemini).useGeminiWebUsage == true },
+                            set: { enabled in
+                                state.changeGeminiUsageSource(useWeb: enabled)
+                            }))
+                    }
+                    if tool == .gemini && sub.useGeminiWebUsage == true {
+                        Text("Reads Gemini app limits through CodexBar using your browser sign-in.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Link("Open Gemini usage", destination: GeminiWebProvider.usagePage)
+                    } else {
+                        Text(verbatim: sourceDescription).font(.caption).foregroundStyle(.secondary)
+                    }
                     credentialFields
                     statusRow
                 } else {

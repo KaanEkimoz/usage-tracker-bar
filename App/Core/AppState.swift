@@ -145,6 +145,12 @@ final class AppState {
         subscriptions[tool] = sub
     }
 
+    func changeGeminiUsageSource(useWeb: Bool) {
+        usage[.gemini] = nil
+        update(.gemini) { $0.useGeminiWebUsage = useWeb }
+        Task { await refresh(.gemini); publish() }
+    }
+
     /// Effective usage for display: manual entry wins in manual mode.
     func displayUsage(_ tool: ToolID) -> ToolUsage? {
         let sub = binding(tool)
@@ -240,13 +246,17 @@ final class AppState {
 
     func refresh(_ tool: ToolID) async {
         guard let provider = Self.providers[tool] else { return }
+        let usesWeb = binding(tool).useGeminiWebUsage == true
         refreshing.insert(tool)
         defer { refreshing.remove(tool) }
         do {
-            var result = try await provider.fetch()
+            let fetcher: any UsageProvider = tool == .gemini && usesWeb ? GeminiWebProvider() : provider
+            var result = try await fetcher.fetch()
+            guard usesWeb == (binding(tool).useGeminiWebUsage == true) else { return }
             result.fetchedAt = .now
             usage[tool] = result
         } catch {
+            guard usesWeb == (binding(tool).useGeminiWebUsage == true) else { return }
             // Keep the last good numbers, attach the error.
             var stale = usage[tool] ?? ToolUsage(fetchedAt: .distantPast)
             stale.error = error.localizedDescription

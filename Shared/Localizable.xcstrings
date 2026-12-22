@@ -1,6 +1,56 @@
 {
   "sourceLanguage": "en",
   "strings": {
+  "Gemini app usage unavailable. Check browser sign-in and CodexBar access.": {
+    "localizations": {
+      "tr": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Gemini web kullanımı alınamadı. Tarayıcı oturumunu ve CodexBar erişimini kontrol et."
+        }
+      }
+    }
+  },
+  "Install a recent CodexBar CLI to read Gemini app usage.": {
+    "localizations": {
+      "tr": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Gemini web kullanımını okumak için güncel bir CodexBar CLI kur."
+        }
+      }
+    }
+  },
+  "Open Gemini usage": {
+    "localizations": {
+      "tr": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Gemini kullanım sayfasını aç"
+        }
+      }
+    }
+  },
+  "Reads Gemini app limits through CodexBar using your browser sign-in.": {
+    "localizations": {
+      "tr": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Gemini web limitlerini CodexBar üzerinden tarayıcı oturumunla okur."
+        }
+      }
+    }
+  },
+  "Use Gemini app usage": {
+    "localizations": {
+      "tr": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Gemini web kullanımını göster"
+        }
+      }
+    }
+  },
     "%@ %@": {
       "shouldTranslate": false
     },

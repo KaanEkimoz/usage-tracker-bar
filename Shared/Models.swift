@@ -156,6 +156,7 @@ struct Subscription: Codable, Equatable, Sendable {
     var period: BillingPeriod = .monthly
     var nextRenewal: Date?
     var usageMode: UsageMode = .automatic
+    var useGeminiWebUsage: Bool? = nil
     /// Manual usage: used percent (0...100) when credits are not used.
     var manualUsedPercent: Double?
     /// Manual credits (e.g. Higgsfield).

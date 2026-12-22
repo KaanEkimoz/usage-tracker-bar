@@ -45,12 +45,14 @@ The app reads quotas from provider sessions, APIs, or local apps. Prices and ren
 | Claude | Claude Code sign-in |
 | ChatGPT / Codex | Codex CLI sign-in |
 | GitHub Copilot | Monthly quota from your GitHub account |
-| Gemini | Gemini CLI, when the account reports quota |
+| Gemini | Gemini app 5-hour and weekly limits via CodexBar and a signed-in browser, or Gemini CLI for eligible accounts |
 | Antigravity | Local language server or a signed-in Antigravity CLI (1.5.22+) while the desktop app is closed |
 | Grok | Background plan quota from a signed-in Grok Build CLI 2+, with xAI sign-in as a fallback |
 | ElevenLabs | API key with `user_read` permission |
 | Meshy | API key for credit balance |
 | Higgsfield, Google Flow | Manual credit entry |
+
+For the Gemini web limits, install a current [CodexBar release](https://github.com/steipete/CodexBar/releases) and enable **Use Gemini app usage** under Gemini in Settings. Sign in at [Gemini usage](https://gemini.google.com/usage). If prompted, grant CodexBar permission to use the browser's existing session. AI Usage Tracker reads the quota output from CodexBar.
 
 Subscription details stay on your Mac. API keys and tokens added in Settings are stored in Keychain. The app and widget share a local snapshot through a macOS App Group.
 

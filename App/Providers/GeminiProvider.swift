@@ -1,5 +1,51 @@
 import Foundation
 
+/// Uses CodexBar's web strategy with an isolated config. Browser credentials stay with CodexBar.
+struct GeminiWebProvider: UsageProvider {
+    let tool = ToolID.gemini
+    static let usagePage = URL(string: "https://gemini.google.com/usage")!
+
+    func fetch() async throws -> ToolUsage {
+        let directory = Home.file("Library/Application Support/AI Usage Tracker/Gemini Web")
+        let config = directory.appendingPathComponent("codexbar.json")
+        let paths = [directory.appendingPathComponent("CodexBarCLI").path,
+                     "/Applications/CodexBar.app/Contents/Helpers/CodexBarCLI",
+                     "/opt/homebrew/bin/codexbar", "/usr/local/bin/codexbar"]
+        guard let binary = paths.first(where: FileManager.default.isExecutableFile(atPath:)) else {
+            throw ProviderError(String(localized: "Install a recent CodexBar CLI to read Gemini app usage."))
+        }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        if !FileManager.default.fileExists(atPath: config.path) {
+            let settings = #"{"version":1,"providers":[{"id":"gemini","enabled":true,"source":"web","cookieSource":"auto"}]}"#
+            try Data(settings.utf8).write(to: config, options: .atomic)
+        }
+        let arguments = ["CODEXBAR_CONFIG=\(config.path)", binary, "usage", "--provider", "gemini", "--source", "web", "--json"]
+        guard let output = Shell.run("/usr/bin/env", arguments, timeout: 25),
+              let result = Self.parse(Data(output.utf8)) else {
+            throw ProviderError(String(localized: "Gemini app usage unavailable. Check browser sign-in and CodexBar access."))
+        }
+        return result
+    }
+
+    static func parse(_ data: Data) -> ToolUsage? {
+        guard let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]],
+              let row = rows.first(where: { $0.string("provider") == "gemini" }),
+              let usage = row.dict("usage") else { return nil }
+        let windows = ["primary", "secondary"].compactMap { key -> UsageWindow? in
+            guard let window = usage.dict(key),
+                  let minutes = window.double("windowMinutes"),
+                  minutes == 300 || minutes == 10080,
+                  let percent = window.double("usedPercent"), (0...100).contains(percent) else { return nil }
+            let weekly = minutes == 10080
+            return UsageWindow(label: weekly ? WindowLabel.weekly : WindowLabel.fiveHour, usedPercent: percent,
+                               resetsAt: DateParse.iso(window.string("resetsAt")), isWeekly: weekly)
+        }
+        guard !windows.isEmpty else { return nil }
+        return ToolUsage(windows: windows)
+    }
+}
+
 /// Gemini quota via the Gemini CLI OAuth login (~/.gemini/oauth_creds.json).
 /// Ported from CodexBar: GeminiStatusProbe.swift.
 /// Since mid-2026 consumer accounts are rejected by the Code Assist API; those users
