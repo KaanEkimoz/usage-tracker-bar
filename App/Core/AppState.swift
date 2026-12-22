@@ -122,7 +122,14 @@ final class AppState {
         return rates
     }
 
-    /// The tool whose tightest limit is most used (drives the menu bar icon).
+    var primaryWeeklyUsage: (tool: ToolID, used: Double?)? {
+        guard let tool = enabledTools.first else { return nil }
+        let window = usage[tool]?.weeklyWindow
+        let current = binding(tool).usageMode == .automatic && (window?.resetsAt ?? .distantFuture) > .now
+        return (tool, current ? window.map { min(100, max(0, $0.usedPercent)) } : nil)
+    }
+
+    /// The tool whose tightest limit is most used.
     var mostUsed: (tool: ToolID, used: Double)? {
         enabledTools
             .compactMap { t in displayUsage(t)?.primaryUsedPercent.map { (tool: t, used: $0) } }

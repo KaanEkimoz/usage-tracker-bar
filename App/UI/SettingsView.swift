@@ -473,7 +473,7 @@ struct GeneralSettings: View {
                 Stepper("Remind me \(state.reminderDays) days before renewal", value: $state.reminderDays, in: 0...14)
             }
             Section("App") {
-                Toggle("Show weekly usage at the top of the panel", isOn: $state.showWeeklySummary)
+                Toggle("Show weekly usage in the menu bar and panel", isOn: $state.showWeeklySummary)
                 Toggle("Open at login", isOn: Binding(
                     get: { state.opensAtLogin },
                     set: { state.setOpensAtLogin($0) }))

@@ -74,18 +74,32 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     /// Re-renders whenever the observed usage changes.
     private func render() {
         withObservationTracking {
-            let top = state.mostUsed
+            let weekly = state.showWeeklySummary
+            let top: (tool: ToolID, used: Double)?
+            if weekly {
+                top = state.primaryWeeklyUsage.flatMap { primary in
+                    primary.used.map { (primary.tool, $0) }
+                }
+            } else {
+                top = state.mostUsed
+            }
             guard let button = statusItem.button else { return }
             button.image = MenuBarIcon.image(used: top?.used)
-            if let t = top, t.used >= 75 {
+            if let t = top, weekly || t.used >= 75 {
                 button.title = " " + Fmt.percent(t.used)
                 button.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
             } else {
                 button.title = ""
             }
-            button.setAccessibilityLabel(top.map {
-                String(localized: "AI Usage Tracker, highest: \($0.tool.displayName) \(Fmt.percent($0.used)) used")
-            } ?? "AI Usage Tracker")
+            let label = top.map { item in
+                let name = item.tool.displayName
+                let percent = Fmt.percent(item.used)
+                return weekly
+                    ? String(localized: "AI Usage Tracker, \(name) weekly: \(percent) used")
+                    : String(localized: "AI Usage Tracker, highest: \(name) \(percent) used")
+            } ?? "AI Usage Tracker"
+            button.setAccessibilityLabel(label)
+            button.toolTip = label
         } onChange: { [weak self] in
             Task { @MainActor in self?.render() }
         }

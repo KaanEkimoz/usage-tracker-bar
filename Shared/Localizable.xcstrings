@@ -1599,12 +1599,12 @@
         }
       }
     },
-    "Show weekly usage at the top of the panel": {
+    "Show weekly usage in the menu bar and panel": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Panelin üstünde haftalık kullanımı göster"
+            "value": "Haftalık kullanımı menü çubuğunda ve panelde göster"
           }
         }
       }
@@ -1925,6 +1925,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI Usage Tracker güncel."
+          }
+        }
+      }
+    },
+    "AI Usage Tracker, %@ weekly: %@ used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Usage Tracker, %1$@: haftalık kotanın %2$@ kullanıldı"
           }
         }
       }
