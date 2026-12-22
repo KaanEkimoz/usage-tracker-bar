@@ -75,6 +75,20 @@ enum Currency: String, CaseIterable, Codable, Sendable, Identifiable {
 struct CurrencyAmount {
     let value: Double
     let currency: Currency
+
+    static func forMonthlyTotal(_ entries: [(tool: ToolID, plan: String, amount: CurrencyAmount)]) -> [CurrencyAmount] {
+        let pro = "Google AI Pro"
+        func isGoogleAIPro(_ plan: String) -> Bool {
+            plan.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(pro) == .orderedSame
+        }
+        let geminiCoversBundle = entries.contains {
+            $0.tool == .gemini && isGoogleAIPro($0.plan) && $0.amount.value > 0
+        }
+        return entries.compactMap {
+            if geminiCoversBundle && $0.tool == .antigravity && isGoogleAIPro($0.plan) { return nil }
+            return $0.amount
+        }
+    }
 }
 
 struct DisplayCost {
@@ -267,7 +281,9 @@ struct DashboardSnapshot: Codable, Sendable {
 
     var monthlyTotal: DisplayCost {
         let rates = exchangeRates ?? ExchangeRates(perUSD: usdTry.map { ["TRY": $0] } ?? [:])
-        let amounts = rows.map { CurrencyAmount(value: $0.period.monthlyPrice($0.price), currency: $0.currency) }
+        let amounts = CurrencyAmount.forMonthlyTotal(rows.map {
+            ($0.tool, $0.plan, CurrencyAmount(value: $0.period.monthlyPrice($0.price), currency: $0.currency))
+        })
         return rates.total(for: amounts, secondary: secondaryCurrency ?? .TRY)
     }
 

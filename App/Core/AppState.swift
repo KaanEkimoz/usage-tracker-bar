@@ -130,7 +130,11 @@ final class AppState {
     }
 
     var monthlyTotal: DisplayCost {
-        effectiveRates.total(for: enabledTools.map { binding($0).monthlyAmount }, secondary: secondaryCurrency)
+        let amounts = CurrencyAmount.forMonthlyTotal(enabledTools.map { tool in
+            let subscription = binding(tool)
+            return (tool, subscription.plan, subscription.monthlyAmount)
+        })
+        return effectiveRates.total(for: amounts, secondary: secondaryCurrency)
     }
 
     func binding(_ tool: ToolID) -> Subscription { subscriptions[tool] ?? Subscription() }
